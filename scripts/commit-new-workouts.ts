@@ -113,6 +113,26 @@ function insert(db: Database, table: string, row: Record<string, unknown>) {
   ).run(...(Object.values(row) as any[]));
 }
 
+// A column db.ts has added to the live database since the last snapshot is
+// added to the copy being built forward too, before anything is read from it.
+// Otherwise every row would differ from the live one by the new key, and every
+// day in the log would read as changed and get a commit of its own.
+function addMissingColumns(path: string, like: Database) {
+  const db = new Database(path);
+  const tables = like.query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all() as any[];
+  for (const { name: table } of tables) {
+    const have = new Set((db.query(`PRAGMA table_info("${table}")`).all() as any[]).map((c) => c.name));
+    if (!have.size) continue;
+    for (const c of like.query(`PRAGMA table_info("${table}")`).all() as any[]) {
+      if (have.has(c.name)) continue;
+      const dflt = c.dflt_value === null ? "" : ` DEFAULT ${c.dflt_value}`;
+      db.exec(`ALTER TABLE "${table}" ADD COLUMN "${c.name}" ${c.type}${dflt}`);
+      log(`snapshot gains ${table}.${c.name}`);
+    }
+  }
+  db.close();
+}
+
 // ---------- snapshot the live database ----------
 
 const tmp = mkdtempSync(join(tmpdir(), "kilog-publish-"));
@@ -133,6 +153,7 @@ try {
   const head = spawnSync(["git", "show", `HEAD:backups/workout.db`], { cwd: REPO, stdout: "pipe" });
   if (head.exitCode !== 0) die("cannot read the committed snapshot from HEAD");
   await Bun.write(work, head.stdout);
+  addMissingColumns(work, freshDb);
 
   const oldDb = new Database(work, { readonly: true });
   const oldDays = readDays(oldDb);
