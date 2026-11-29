@@ -389,8 +389,7 @@ function dayHeaderHtml(date, workouts, v2) {
         )} WFU${v2 === undefined ? "" : ` · v2 ${formatFatigueUnits(v2)}`}</span>`
       : "";
 
-  // Folded, the header still says what was trained, and where.
-  const exercises = workouts.map((w) => escapeHtml(w.exercise)).join(" · ");
+  // Folded, the header still says where the day was trained.
   const places = [...new Set(workouts.map((w) => w.location).filter(Boolean))];
   const where = places.length
     ? `<span class="day-location">${places.map(escapeHtml).join(" · ")}</span>`
@@ -403,7 +402,6 @@ function dayHeaderHtml(date, workouts, v2) {
       <span class="day-summary">
         <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}${tierPills}
       </span>
-      <span class="day-exercises">${exercises}</span>
     </td>
   `;
 }
