@@ -98,7 +98,6 @@ const DEFAULT_PLAN = {
     {
       name: "Monday",
       title: "Heavy snatch · heavy front squat · medium press · snatch technique",
-      note: "Two heavy lifts on one day, in that order: the squat is the one that can afford to go second.",
       slots: [
         { ex: "S", group: "Snatch", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9,
           note: "Two misses at the same weight ends the exercise for the day." },
@@ -113,7 +112,6 @@ const DEFAULT_PLAN = {
     {
       name: "Tuesday",
       title: "Technique touch · light press · bodybuilding · core",
-      note: "The easy day between the two heavy Olympic days: technique, a light press, bodybuilding and core — nothing taken near failure, nothing that leaves the arms, the back or the legs tired for Wednesday's clean & jerk.",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
@@ -129,7 +127,6 @@ const DEFAULT_PLAN = {
     {
       name: "Wednesday",
       title: "Heavy clean & jerk · pause front squat · clean technique",
-      note: "If the cleans start suffering, the squat is what comes down, not the clean & jerk.",
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
@@ -142,7 +139,6 @@ const DEFAULT_PLAN = {
     {
       name: "Thursday",
       title: "Technique touch · heavy pull-up + dip · row · press volume",
-      note: "The secondary goals get their own hard day — after the heavy clean & jerk rather than in front of it, and on a day that costs the legs nothing before Friday's squat.",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
@@ -159,7 +155,6 @@ const DEFAULT_PLAN = {
     {
       name: "Friday",
       title: "Medium Olympic lifts · heavy back squat",
-      note: "The last heavy day of the week: three lifts at a weight that can be made every rep, then the top set of squats.",
       slots: [
         { ex: "S", group: "Snatch", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.82,
           note: "Speed under the bar, not another top end." },
@@ -175,7 +170,6 @@ const DEFAULT_PLAN = {
     {
       name: "Saturday",
       title: "Olympic technique · Olympic pulls · bodyweight volume · bodybuilding · run",
-      note: "Nothing heavy — a technique touch on both lifts and the two Olympic pulls, then the volume and the isolation work the hard days had no room for, in front of the rest day.",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
@@ -197,7 +191,6 @@ const DEFAULT_PLAN = {
       name: "Sunday",
       rest: true,
       title: "Rest",
-      note: "At the end of four straight days that ask something of the legs.",
       slots: [],
     },
   ],
@@ -980,7 +973,6 @@ function renderDay(day, dayIndex) {
       </div>
       ${focusStrip(day)}
     </summary>
-    ${day.note ? `<p class="muted plan-day-note">${escapeHtml(day.note)}</p>` : ""}
     ${table}
     ${cardioBlock(day, dayIndex)}
     ${editControls}

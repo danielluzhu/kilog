@@ -1244,7 +1244,6 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.plan-day-note { margin: 0 0 0.9rem; font-size: 0.85rem; }
 /* A rest day is still a day of the plan, not a gap in it — dimmed enough to
    scan past, present enough to count. */
 .plan-day-rest { opacity: 0.72; }
