@@ -261,6 +261,9 @@ const GRID_ROW_BY_EXERCISE = { SRP: "Pulls", CHP: "Pulls" };
 const GRID_HIDDEN_FOCUSES = new Set(["Push", "Hinge"]);
 const gridRowFor = (focus) => GRID_ROW_ALIASES[focus] || focus;
 const GRID_TECHNIQUE_LABELS = { Snatch: "S", "Clean & Jerk": "CJ" };
+// On a phone the whole week has to fit across, so the row names shorten to
+// these (the full name stays in the tooltip).
+const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pulls: "Pull", [CARDIO_FOCUS]: "Run" };
 
 // Grid row order: the goal movements lead, then the named support blocks,
 // then everything else by how much of the week it takes up.
@@ -1095,13 +1098,15 @@ function renderGrid() {
 
   const table = $("#hml-grid");
   table.querySelector("thead").innerHTML = `<tr>
-    <th>Movement</th>
+    <th><span class="grid-wide">Movement</span></th>
     ${days
       .map((d) => {
         const resting = Boolean(d.rest) || !(d.slots || []).length;
         return `<th class="plan-grid-day${resting ? " plan-grid-day-rest" : ""}"${
           resting ? ' title="rest day"' : ""
-        }>${escapeHtml(d.name.slice(0, 3))}</th>`;
+        }><span class="grid-wide">${escapeHtml(d.name.slice(0, 3))}</span><span class="grid-narrow">${escapeHtml(
+          d.name.slice(0, 1)
+        )}</span></th>`;
       })
       .join("")}
     <th class="plan-grid-sets">Sets</th>
@@ -1110,18 +1115,29 @@ function renderGrid() {
   table.querySelector("tbody").innerHTML = ordered
     .map(
       (row) => `<tr>
-        <td class="plan-grid-focus">${escapeHtml(row.focus)}</td>
+        <td class="plan-grid-focus" title="${escapeHtml(row.focus)}"><span class="grid-wide">${escapeHtml(
+          row.focus
+        )}</span><span class="grid-narrow">${escapeHtml(GRID_SHORT_NAMES[row.focus] || row.focus)}</span></td>
         ${row.cells
           .map(
-            (cell) =>
-              `<td class="plan-grid-cell">${
+            (cell, i) =>
+              `<td class="plan-grid-cell"${
+                cell.length
+                  ? ` data-detail="${escapeHtml(
+                      `${days[i].name} · ${row.focus}: ` +
+                        cell
+                          .map((c) => `${c.ex} (${LOAD_LABELS[c.load || "light"] || c.load}${c.optional ? ", optional" : ""})`)
+                          .join(", ")
+                    )}"`
+                  : ""
+              }>${
                 cell.length
                   ? cell
                       .map(
                         (c) =>
                           `<span class="plan-grid-mark load-${escapeHtml(c.load || "light")}${
                             c.optional ? " plan-grid-mark-optional" : ""
-                          }"${c.optional ? ' title="optional"' : ""}>${escapeHtml(c.ex)}</span>`
+                          }" title="${escapeHtml(c.ex)}${c.optional ? " (optional)" : ""}">${escapeHtml(c.ex)}</span>`
                       )
                       .join("")
                   : ""
@@ -1145,7 +1161,24 @@ function renderGrid() {
   </tr>`;
 
   renderGridGaps(ordered);
+  showGridDetail(null);
 }
+
+// On a phone the marks are dots, so tapping a cell spells out what's in it
+// on the line under the grid. Tapping the same cell again clears it.
+let gridDetailCell = null;
+function showGridDetail(cell) {
+  gridDetailCell = cell;
+  const el = $("#grid-detail");
+  el.textContent = cell ? cell.dataset.detail : "";
+  document.querySelectorAll("#hml-grid .plan-grid-cell.is-picked").forEach((c) => c.classList.remove("is-picked"));
+  cell?.classList.add("is-picked");
+}
+$("#hml-grid").addEventListener("click", (e) => {
+  const cell = e.target.closest(".plan-grid-cell[data-detail]");
+  if (!cell) return;
+  showGridDetail(cell === gridDetailCell ? null : cell);
+});
 
 // How the week actually covers the goal movements. This is a description,
 // not a verdict: a two-exposure snatch or a second heavy squat day can be a

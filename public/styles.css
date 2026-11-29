@@ -1475,6 +1475,10 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   border-color: var(--tier-technique);
   color: var(--tier-technique);
 }
+/* The phone's short labels (one-letter days, short row names) and the line
+   that spells out a tapped cell; both only on a phone. */
+.plan-grid .grid-narrow { display: none; }
+.grid-detail { display: none; margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--fg); }
 /* An optional session is planned but not owed — dashed, so it reads as a
    placeholder next to the solid marks around it. */
 .plan-grid-mark-optional { border-style: dashed; opacity: 0.75; }
@@ -1697,25 +1701,51 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   .plan-edit-row td:nth-child(2)::before { content: "Sets × reps"; }
   .plan-edit-row td:nth-child(3)::before { content: "Intensity"; }
 
-  /* The week grid scrolls inside the card, edge to edge, with the movement
-     names pinned so a scrolled-over column is never read against no row. */
-  .plan-grid-scroll { margin: 0 -1rem; padding: 0 1rem; }
-  /* Separate borders: Chrome drops collapsed row rules once a cell in the
-     row is sticky. */
-  .plan-grid { min-width: 30rem; border-collapse: separate; border-spacing: 0; }
-  /* A day's marks stay side by side, so a busy day widens its column
-     (the grid scrolls anyway) instead of stacking and making its row tall. */
-  .plan-grid th, .plan-grid td { padding: 0.4rem 0.3rem; }
-  .plan-grid td.plan-grid-cell { white-space: nowrap; }
-  .plan-grid th:first-child, .plan-grid td:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background: var(--bg);
-    /* Covers the scroller's side padding too, so scrolled columns don't
-       show in the gap beside the pinned one. */
-    box-shadow: -1rem 0 0 var(--bg);
+  /* The whole week fits across a phone: one-letter days, short row names,
+     and each mark a dot in its load's colour. What a dot is comes from
+     tapping its cell (the line under the grid) — the day cards below have
+     the full sessions. */
+  .plan-grid-scroll { overflow-x: visible; }
+  .plan-grid { min-width: 0; width: 100%; table-layout: fixed; }
+  .plan-grid .grid-wide { display: none; }
+  .plan-grid .grid-narrow { display: inline; }
+  .plan-grid th, .plan-grid td { padding: 0.45rem 0.1rem; }
+  .plan-grid th:first-child { width: 2.6rem; }
+  .plan-grid th.plan-grid-sets { width: 2rem; }
+  .plan-grid-focus { font-size: 0.8rem; }
+  .plan-grid td.plan-grid-cell { line-height: 0; }
+  .plan-grid td.plan-grid-cell[data-detail] { cursor: pointer; }
+  .plan-grid td.plan-grid-cell.is-picked { background: var(--row-alt); box-shadow: inset 0 0 0 1px var(--border); }
+  .plan-grid tfoot td.plan-grid-cell { line-height: inherit; font-size: 0.75rem; }
+  .plan-grid .plan-grid-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    padding: 0;
+    margin: 0.1rem;
+    border-radius: 50%;
+    font-size: 0;
+    vertical-align: middle;
   }
+  .plan-grid .plan-grid-mark.load-medium { background: var(--tier-compound); }
+  .plan-grid .plan-grid-mark.load-light { background: color-mix(in srgb, var(--muted) 45%, transparent); border-color: transparent; }
+  .plan-grid .plan-grid-mark.load-technique { background: var(--tier-technique); }
+  .plan-grid .plan-grid-mark-optional { background: transparent; border: 1.5px dashed var(--muted); }
+  .grid-detail:not(:empty) { display: block; }
+  /* The legend keys the dots, so it shows them too. */
+  .plan-legend .plan-grid-mark { background: none; border: none; color: var(--fg); font-weight: 500; padding: 0 0.3rem 0 0; }
+  .plan-legend .plan-grid-mark::before {
+    content: "";
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.3rem;
+    border-radius: 50%;
+    vertical-align: -0.1rem;
+  }
+  .plan-legend .load-heavy::before { background: var(--tier-complex); }
+  .plan-legend .load-medium::before { background: var(--tier-compound); }
+  .plan-legend .load-light::before { background: color-mix(in srgb, var(--muted) 45%, transparent); }
+  .plan-legend .load-technique::before { background: var(--tier-technique); }
 
   /* Lapse's exercise picker is the way into the page, not the page: the
      field's placeholder already says what it's for, and the shortcuts ride
