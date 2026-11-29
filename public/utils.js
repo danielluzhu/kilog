@@ -1849,7 +1849,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
       </label>
       <input type="text" inputmode="decimal" class="set-sled-kg" value="${escapeHtml(kgValue)}"
              placeholder="kg" title="This machine's sled weight for these sets. Blank uses the exercise's configured weight." />
-      <input type="text" class="set-value" placeholder="e.g. 135x5" value="${escapeHtml(rest)}" />
+      <input type="text" class="set-value" placeholder="e.g. 100x5" value="${escapeHtml(rest)}" />
       <button type="button" class="small remove-set" title="Remove set">✕</button>
     `;
     row.querySelector(".remove-set").addEventListener("click", () => {
