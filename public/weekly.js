@@ -73,8 +73,6 @@ const SNATCH_TECHNIQUE = [
     note: "Pause three seconds in the bottom on alternate sessions." },
 ];
 const CLEAN_TECHNIQUE = [
-  { ex: "FRM", group: "Clean & Jerk", load: "technique", sets: 2, reps: 1,
-    note: "Lat, triceps and wrist stretches in the rack position, 30–60 s each." },
   { ex: "MC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "CJ" },
   { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ" },
   { ex: "HHC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.6, ref: "CJ",
