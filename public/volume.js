@@ -430,7 +430,7 @@ function attachHover(wrap, buckets, geom, spec) {
     // headline reads "12 of 45 sets" — the comparison the selection is for.
     const parts = spec.stack
       .filter((k) => (b[spec.seriesName][k] || 0) > 0 && !(dimmed && dimmed(k)))
-      .map((k) => `${spec.format(b[spec.seriesName][k])} ${spec.labelFor(k).toLowerCase()}`);
+      .map((k) => `${spec.format(b[spec.seriesName][k])} ${spec.labelFor(k)}`);
     const headline = dimmed
       ? `${spec.format(selectedTotal(b, spec))} of ${spec.totalText(total)}`
       : spec.totalText(total);

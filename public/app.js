@@ -372,7 +372,7 @@ function dayHeaderHtml(date, workouts, v2) {
     .map(
       (tier) =>
         `<span class="pill fatigue-${tier}">${byTier[tier]} ${escapeHtml(
-          FATIGUE_TIER_LABELS[tier].toLowerCase()
+          FATIGUE_TIER_LABELS[tier]
         )}</span>`
     )
     .join("");
