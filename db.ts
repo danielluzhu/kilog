@@ -4,6 +4,18 @@ export const db = new Database(`${import.meta.dir}/data/workout.db`, { create: t
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
 
+// Where you are is kept out of workout.db on purpose: that file is published
+// (backups/workout.db sits in a public repo, and the static site is built
+// from the server's answers). private.db sits beside it, is never committed
+// or exported, and is attached so queries can reach both.
+db.exec(`ATTACH DATABASE '${import.meta.dir}/data/private.db' AS private`);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS private.settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
+`);
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS workouts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

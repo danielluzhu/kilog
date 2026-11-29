@@ -865,6 +865,50 @@ function deleteCardio(id: number) {
   if (result.changes === 0) throw new Error("not found");
 }
 
+// ---------- settings (private) ----------
+// Your current location: a place name and its time zone, set on the Log and
+// kept until you change it. The time zone is where "today" ends (see
+// todayIso in public/utils.js); the name pre-fills where a workout happened.
+// Stored in private.db, never in the published workout.db.
+
+function getSetting(key: string) {
+  const row = db.query("SELECT value FROM private.settings WHERE key = ?").get(key) as { value: string } | null;
+  return row ? JSON.parse(row.value) : null;
+}
+
+function getSettings() {
+  return { location: getSetting("location") };
+}
+
+function isTimeZone(tz: string) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveSettings(body: any) {
+  if (body && Object.prototype.hasOwnProperty.call(body, "location")) {
+    const loc = body.location;
+    if (loc === null) {
+      db.prepare("DELETE FROM private.settings WHERE key = 'location'").run();
+    } else {
+      const name = String(loc?.name ?? "").trim();
+      const timeZone = String(loc?.timeZone ?? "").trim();
+      if (!name) throw new Error("location needs a name");
+      if (name.length > 80) throw new Error("location name must be at most 80 characters");
+      if (!isTimeZone(timeZone)) throw new Error(`unknown time zone: ${timeZone}`);
+      db.prepare(
+        `INSERT INTO private.settings (key, value) VALUES ('location', ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+      ).run(JSON.stringify({ name, timeZone }));
+    }
+  }
+  return getSettings();
+}
+
 // ---------- auth ----------
 
 // The log is personal, so any publicly-reachable deployment sets KILOG_PASSWORD
@@ -970,6 +1014,12 @@ async function route(req: Request): Promise<Response> {
       return json(workoutsOnDate(dateMatch[1]));
     }
 
+    if (pathname === "/api/settings" && req.method === "GET") {
+      return json(getSettings());
+    }
+    if (pathname === "/api/settings" && req.method === "POST") {
+      return json(saveSettings(await req.json()));
+    }
     if (pathname === "/api/cardio" && req.method === "GET") {
       return json(listCardioGrouped(url));
     }

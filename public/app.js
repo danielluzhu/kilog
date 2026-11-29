@@ -5,6 +5,105 @@ const $ = (sel) => document.querySelector(sel);
 const setsList = $("#sets-list");
 const dateInput = $("#date");
 dateInput.value = todayIso();
+// Until it's touched, the date box is "today", so it moves with a change of
+// location; a date typed in by hand stays put.
+let dateIsToday = true;
+dateInput.addEventListener("input", () => (dateIsToday = false));
+
+// ---------- location ----------
+// Where you are: the place a workout is logged at, and the time zone "today"
+// ends in. Set here and held until changed (see getLocation in utils.js). The
+// device's clock never moves it, but when it disagrees the bar offers to.
+const LOCATION_HINT_KEY = "locationHintDismissed";
+let editingLocation = false;
+
+function locationHintDismissed(tz) {
+  try {
+    return localStorage.getItem(LOCATION_HINT_KEY) === tz;
+  } catch {
+    return false;
+  }
+}
+
+function renderLocationBar() {
+  const bar = $("#location-bar");
+  if (editingLocation) return;
+  const loc = getLocation();
+  const device = deviceTimeZone();
+  const here = loc
+    ? `At <strong>${escapeHtml(loc.name)}</strong> <span class="muted">· ${escapeHtml(
+        timeZoneLabel(loc.timeZone)
+      )} time</span>`
+    : `<span class="muted">No location set · today ends on ${escapeHtml(timeZoneLabel(appTimeZone()))} time</span>`;
+  const moved =
+    device && device !== appTimeZone() && !locationHintDismissed(device)
+      ? `<div class="location-hint">This device is on ${escapeHtml(timeZoneLabel(device))} time.
+           <button type="button" class="small location-move">Move there</button>
+           <button type="button" class="small location-stay">Stay</button></div>`
+      : "";
+  bar.innerHTML = `<div class="location-line">${here}
+      <button type="button" class="small location-change">${loc ? "Change" : "Set location"}</button></div>${moved}`;
+  bar.querySelector(".location-change").onclick = () => editLocation(loc?.timeZone ?? device ?? appTimeZone());
+  bar.querySelector(".location-move")?.addEventListener("click", () => editLocation(device, true));
+  bar.querySelector(".location-stay")?.addEventListener("click", () => {
+    try {
+      localStorage.setItem(LOCATION_HINT_KEY, device);
+    } catch {
+      // asked again next load
+    }
+    renderLocationBar();
+  });
+}
+
+// `moving`: the place is new, so its name starts blank rather than as the
+// old one.
+function editLocation(timeZone, moving = false) {
+  editingLocation = true;
+  const loc = getLocation();
+  const zones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
+  if (!zones.includes(timeZone)) zones.unshift(timeZone);
+  const bar = $("#location-bar");
+  bar.innerHTML = `<div class="location-edit">
+      <input type="text" class="location-name" placeholder="Where are you? e.g. Seattle, Home gym" maxlength="80"
+             value="${escapeHtml(moving ? "" : loc?.name ?? "")}" />
+      <select class="location-tz" title="Time zone — where today ends">${zones
+        .map((z) => `<option value="${escapeHtml(z)}"${z === timeZone ? " selected" : ""}>${escapeHtml(z.replace(/_/g, " "))}</option>`)
+        .join("")}</select>
+      <button type="button" class="small primary location-save">Save</button>
+      <button type="button" class="small location-cancel">Cancel</button>
+      <span class="status location-status"></span>
+    </div>`;
+  const name = bar.querySelector(".location-name");
+  name.focus();
+  const save = async () => {
+    try {
+      await saveLocation({ name: name.value.trim(), timeZone: bar.querySelector(".location-tz").value });
+      editingLocation = false; // the "locationchange" redraw takes it from here
+      renderLocationBar();
+    } catch (err) {
+      bar.querySelector(".location-status").textContent = err.message;
+      bar.querySelector(".location-status").className = "status err location-status";
+    }
+  };
+  bar.querySelector(".location-save").onclick = save;
+  name.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      save();
+    }
+  });
+  bar.querySelector(".location-cancel").onclick = () => {
+    editingLocation = false;
+    renderLocationBar();
+  };
+}
+
+document.addEventListener("locationchange", () => {
+  if (dateIsToday) dateInput.value = todayIso();
+  renderLocationBar();
+  refreshLog(); // which days start open follows "today"
+});
+renderLocationBar();
 
 // One row to start: most entries are typed as a single "135x5x3" or pasted
 // as a whole session, and rows that are wanted are one button away.

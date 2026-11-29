@@ -6,11 +6,12 @@
 // all when the log hasn't moved, so a rest day leaves no trace in the history.
 //
 // A day is published once, whole, after it is over. While anything dated
-// today (Pacific, the log's own day boundary) differs from the snapshot, the
-// session is still being logged and the run holds everything back -- the
-// path unit fires after every set, and publishing then would split one
-// session across a string of commits. The first run after midnight, at the
-// latest the daily timer's, picks the finished day up as a single commit.
+// today (in the time zone of the location set on the Log) differs from the
+// snapshot, the session is still being logged and the run holds everything
+// back -- the path unit fires after every set, and publishing then would
+// split one session across a string of commits. The first run after
+// midnight, at the latest the daily timer's, picks the finished day up as a
+// single commit.
 //
 // A day's commit carries everything that changed under that date: new
 // exercises, sets added to or edited on existing ones, cardio, and the
@@ -30,7 +31,24 @@ const REPO = join(import.meta.dir, "..");
 const LIVE = join(REPO, "data/workout.db");
 const TARGET = join(REPO, "backups/workout.db");
 const BRANCH = "master";
-const APP_TIME_ZONE = "America/Los_Angeles";
+// Where your day ends: the time zone of the location set on the Log, kept in
+// data/private.db (never published), or Pacific with none set -- the same
+// rule as todayIso in public/utils.js.
+const APP_TIME_ZONE = (() => {
+  const fallback = "America/Los_Angeles";
+  const path = join(REPO, "data/private.db");
+  if (!existsSync(path)) return fallback;
+  try {
+    const p = new Database(path, { readonly: true });
+    const row = p.query("SELECT value FROM settings WHERE key = 'location'").get() as { value: string } | null;
+    p.close();
+    const tz = row ? JSON.parse(row.value).timeZone : null;
+    if (tz) new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return tz || fallback;
+  } catch {
+    return fallback;
+  }
+})();
 
 const log = (msg: string) => console.log(`[publish] ${msg}`);
 const die = (msg: string): never => {

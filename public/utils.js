@@ -86,35 +86,124 @@ function placeChartTooltip(tooltip, leftPx, topPx, boxWidth) {
 }
 
 // ---------- "today" ----------
-// This log's day boundary is Pacific, not the browser's timezone and not UTC.
-// A session finished at 6pm in Los Angeles belongs to that day whether the
-// device is set to LA, London or UTC — where `new Date().toISOString()` calls
-// it tomorrow from 5pm onwards, pre-filling the wrong date on the add form
-// every evening. Everything that asks "what is today" goes through here.
+// This log's day boundary is the time zone of the location set on the Log,
+// not whatever the device happens to say and not UTC: a session finished at
+// 6pm belongs to that day wherever the phone's clock is set, where
+// `new Date().toISOString()` would call it tomorrow by evening and pre-fill
+// the wrong date on the add form. With no location set it's Pacific, which
+// is where the log has always been kept. Everything that asks "what is
+// today" goes through here.
 //
 // Stored dates carry no time of day, so this is only ever about which
 // calendar day "now" falls on; displaying a stored date needs no timezone at
 // all (parseDateParts builds it at local midnight and it renders as itself).
-const APP_TIME_ZONE = "America/Los_Angeles";
+const DEFAULT_TIME_ZONE = "America/Los_Angeles";
 
 // Intl gets the DST shift right, which hand-rolled offset arithmetic doesn't
 // twice a year. Read part by part rather than trusting a locale to emit
 // year-month-day in that order.
-const APP_TZ_DATE_PARTS = new Intl.DateTimeFormat("en-US", {
-  timeZone: APP_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+function dateFormatterIn(timeZone) {
+  return new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+}
+
+let appTzDateParts = dateFormatterIn(DEFAULT_TIME_ZONE);
 
 function todayIso() {
   const p = Object.fromEntries(
-    APP_TZ_DATE_PARTS.formatToParts(new Date()).map((part) => [part.type, part.value])
+    appTzDateParts.formatToParts(new Date()).map((part) => [part.type, part.value])
   );
   return `${p.year}-${p.month}-${p.day}`;
 }
 
-// The current Pacific day as a Date at local midnight — the same shape
+// ---------- where you are ----------
+// A place name and its time zone, set on the Log and held until you change
+// it: nothing tracks you. The server keeps it (in private.db, never
+// published) so every device agrees; each browser also keeps a copy so a
+// page knows its "today" before any request returns. The device's own clock
+// is only ever a suggestion — the Log offers to move when the two disagree.
+const LOCATION_STORAGE_KEY = "location";
+let currentLocation = null;
+
+function isTimeZone(tz) {
+  try {
+    dateFormatterIn(tz);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function applyLocation(loc) {
+  currentLocation = loc && loc.name && isTimeZone(loc.timeZone) ? { name: loc.name, timeZone: loc.timeZone } : null;
+  appTzDateParts = dateFormatterIn(currentLocation ? currentLocation.timeZone : DEFAULT_TIME_ZONE);
+  try {
+    if (currentLocation) localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(currentLocation));
+    else localStorage.removeItem(LOCATION_STORAGE_KEY);
+  } catch {
+    // not remembered here, but the server still has it
+  }
+}
+
+function getLocation() {
+  return currentLocation;
+}
+
+function appTimeZone() {
+  return currentLocation ? currentLocation.timeZone : DEFAULT_TIME_ZONE;
+}
+
+// The device's time zone, as its clock reports it: a free hint at where you
+// are, with no permission to ask for.
+function deviceTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+}
+
+// "Los Angeles" out of "America/Los_Angeles": enough to recognise a zone by.
+function timeZoneLabel(tz) {
+  return String(tz || "").split("/").pop().replace(/_/g, " ");
+}
+
+try {
+  const stored = JSON.parse(localStorage.getItem(LOCATION_STORAGE_KEY) || "null");
+  if (stored) applyLocation(stored);
+} catch {
+  // no storage (a private window, or utils.js running on the server)
+}
+
+// Saves a new location for every device. Throws with the server's message.
+async function saveLocation(loc) {
+  const res = await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ location: loc }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Could not save the location");
+  applyLocation(data.location);
+  document.dispatchEvent(new CustomEvent("locationchange"));
+}
+
+// Picks up a location set on another device. Pages that show "today" listen
+// for "locationchange" and redraw; the rest are right on their next load.
+const locationSynced = (async () => {
+  if (typeof window === "undefined" || typeof fetch !== "function") return;
+  try {
+    const res = await fetch("/api/settings");
+    if (!res.ok) return;
+    const { location } = await res.json();
+    if (JSON.stringify(location ?? null) === JSON.stringify(currentLocation)) return;
+    applyLocation(location);
+    document.dispatchEvent(new CustomEvent("locationchange"));
+  } catch {
+    // offline, or the read-only export: the local copy stands
+  }
+})();
+
+// The current day as a Date at local midnight — the same shape
 // parseDateParts() gives stored dates, so the two compare as whole days.
 function todayDate() {
   return parseDateParts(todayIso());
