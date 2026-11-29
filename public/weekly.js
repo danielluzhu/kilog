@@ -1161,8 +1161,8 @@ function renderGrid() {
   const dayTotalsList = days.map((d) => (d.rest ? null : dayTotals(d)));
   const daySets = dayTotalsList.map((t) => (t ? t.sets : 0));
   const weekWfu = weekTotals();
-  // Two footer rows: sets per day, then fatigue units per day, each with its
-  // week total at the end.
+  // Footer rows: sets per day, then fatigue units per day (and v2's, when
+  // it's on), each with its week total at the end.
   tfoot.innerHTML = `<tr>
     <td class="plan-grid-focus">Sets</td>
     ${daySets.map((n) => `<td class="plan-grid-cell plan-grid-sets">${n || ""}</td>`).join("")}
@@ -1171,23 +1171,26 @@ function renderGrid() {
       dayTotalsList.reduce((n, t) => n + (t ? t.reps : 0), 0)
     )}</td>
   </tr>
-  <tr>
-    <td class="plan-grid-focus">WFU</td>
-    ${dayTotalsList
-      .map((t) => (t && t.wfu ? wfuCell(t.wfu, t.wfuV2, " plan-grid-cell") : `<td class="plan-grid-cell plan-grid-sets"></td>`))
-      .join("")}
-    ${wfuCell(weekWfu.wfu, weekWfu.wfuV2, " plan-grid-total")}
-    <td class="plan-grid-sets"></td>
-  </tr>`;
+${wfuRow("WFU", "wfu", dayTotalsList, weekWfu)}${
+    // v2 is only priced while the Fatigue toggle above is on.
+    state.fatigueV2 ? wfuRow("WFU v2", "wfuV2", dayTotalsList, weekWfu) : ""
+  }`;
 
   showGridDetail(null);
 }
 
-// A WFU cell in the grid's footer: v1 to one decimal, the same figure the day cards
-// and the stats lead with, and v2 in the tooltip when it's switched on.
-function wfuCell(wfu, wfuV2, extraClass = "") {
-  const title = state.fatigueV2 ? ` title="v2: ${round1(wfuV2)}"` : "";
-  return `<td class="plan-grid-sets${extraClass}"${title}>${wfu ? round1(wfu) : "—"}</td>`;
+// A fatigue row in the grid's footer: each day's units to one decimal (the
+// figure its day card shows) and the week's total at the end. `key` picks
+// v1 (wfu) or v2 (wfuV2) out of dayTotals and weekTotals.
+function wfuRow(label, key, dayTotalsList, week) {
+  const cell = (n, cls) => `<td class="plan-grid-sets${cls}">${n ? round1(n) : ""}</td>`;
+  return `
+  <tr>
+    <td class="plan-grid-focus">${escapeHtml(label)}</td>
+    ${dayTotalsList.map((t) => cell(t && t[key], " plan-grid-cell")).join("")}
+    ${cell(week[key], " plan-grid-total")}
+    <td class="plan-grid-sets"></td>
+  </tr>`;
 }
 
 // On a phone the marks are dots, so tapping a cell spells out what's in it
