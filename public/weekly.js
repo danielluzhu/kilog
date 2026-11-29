@@ -19,8 +19,10 @@
 //
 //   Primary   snatch, clean & jerk — each gets a heavy day of its own, a
 //             shared medium day on Friday, and a light day from the hang
-//             (Tuesday's hang clean, Thursday's hang snatch), each beside the
-//             other lift's technique drills, with both on Saturday. The heavy days also close on
+//             (Tuesday's hang clean, Thursday's hang snatch). Tuesday is also
+//             the catch day — tall clean, tall snatch, snatch balance and a
+//             light overhead squat — and Thursday carries the clean drills,
+//             with both on Saturday. The heavy days also close on
 //             that lift's technique drills. Every technique session is the
 //             full drill list for its lift (SNATCH_TECHNIQUE, CLEAN_TECHNIQUE).
 //   Secondary weighted pull-up, weighted dip — one heavy day together on
@@ -116,11 +118,18 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Light hang clean · snatch technique · bodybuilding · core",
+      title: "Light hang clean · catch work · bodybuilding · core",
       slots: [
         { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
           note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
-        ...SNATCH_TECHNIQUE,
+        { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 3, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
+          note: "Catch work: no dip, feet out, elbows round fast. Meet the bar, don't wait for it." },
+        { ex: "TS", group: "Snatch", load: "technique", sets: 3, reps: 2, pctLo: 0.4, pctHi: 0.55, ref: "S",
+          note: "Catch work: pull yourself under, lock out at the bottom." },
+        { ex: "SB", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.6, pctHi: 0.75, ref: "S",
+          note: "Catch work: drive under, don't press out. Land in the squat, not above it." },
+        { ex: "OHSQ", group: "Snatch", load: "light", sets: 3, reps: 3, pctLo: 0.65, pctHi: 0.72,
+          note: "Off its own max — lighter than Monday's. Two-second pause in the bottom, bar over the back of the neck." },
         { ex: "BB", group: "Pulls", load: "light", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
         { ex: "BB", group: "Press", load: "light", sets: 3, reps: 12,
