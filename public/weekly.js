@@ -549,20 +549,31 @@ function slotFatigueV2(slot, day) {
   return (base * fatigueV2Effort(weight, reps, own)) / mean;
 }
 
+// Working reps leave out the menus — technique drills and core are a pick
+// of a few options, not reps owed — and anything prescribed in seconds or
+// per side.
+function slotReps(slot) {
+  if (menuOf(slot)) return 0;
+  return (plannedReps(slot) || 0) * scaledSets(slot);
+}
+
 function dayTotals(day) {
   let sets = 0;
+  let reps = 0;
   let wfu = 0;
   let wfuV2 = 0;
   for (const slot of day.slots || []) {
     sets += countedSets(slot, day);
+    reps += slotReps(slot);
     wfu += slotFatigue(slot, day);
     wfuV2 += slotFatigueV2(slot, day);
   }
-  return { sets: Math.round(sets), wfu, wfuV2 };
+  return { sets: Math.round(sets), reps, wfu, wfuV2 };
 }
 
 function weekTotals() {
   let sets = 0;
+  let reps = 0;
   let wfu = 0;
   let wfuV2 = 0;
   let liftDays = 0;
@@ -571,6 +582,7 @@ function weekTotals() {
   for (const day of state.plan.days) {
     const totals = dayTotals(day);
     sets += totals.sets;
+    reps += totals.reps;
     wfu += totals.wfu;
     wfuV2 += totals.wfuV2;
     if (totals.sets > 0) liftDays += 1;
@@ -579,7 +591,7 @@ function weekTotals() {
       else cardio += 1;
     }
   }
-  return { sets, wfu, wfuV2, liftDays, cardio, cardioOptional };
+  return { sets, reps, wfu, wfuV2, liftDays, cardio, cardioOptional };
 }
 
 // ---------- data ----------
@@ -722,6 +734,7 @@ function renderStats() {
   const tiles = [
     { value: String(totals.liftDays), label: "days" },
     { value: String(totals.sets), label: "sets" },
+    { value: String(totals.reps), label: "reps", detail: "working reps — not technique drills or core" },
     {
       value: round1(totals.wfu).toString(),
       label: "WFU",

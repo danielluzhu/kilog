@@ -1603,13 +1603,13 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   /* Routine: the controls and the week's figures are read at a glance
      before the days below, so on a phone they take as little height as
      they can. The chips are a step smaller so each choice fits on one line,
-     an empty status takes no room, and the five figures sit three to a row
+     an empty status takes no room, and the six figures sit three to a row
      with their fine print kept for the tooltip. */
   .routine-controls .range-bar, .routine-plan-row { gap: 0.3rem; }
   .routine-controls .range-bar { margin-bottom: 0.5rem; }
   .routine-controls .range-bar .chip,
   .routine-plan-row .chip { min-height: 2.1rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; }
-  .routine-stats .stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .routine-stats .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
   .routine-stats .stat-value { font-size: 1.2rem; }
   .routine-stats .stat-label { font-size: 0.62rem; line-height: 1.3; }
   .routine-stats .range-bar .chip { min-height: 2.1rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; }
