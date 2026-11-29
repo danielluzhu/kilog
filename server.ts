@@ -873,6 +873,25 @@ async function compressed(req: Request, res: Response): Promise<Response> {
   return new Response(Bun.gzipSync(body, { level: 4 }), { status: res.status, headers });
 }
 
+// Static files. Without any caching headers every page load downloaded all
+// of its scripts, styles and icons again, ~85KB, which on a phone signal was
+// most of the wait. Code (HTML, scripts, styles) is still checked on every
+// load so an update shows up at once, but an unchanged file is answered with
+// a bodiless 304. The icons never change, so the browser keeps those for a
+// week without asking.
+const KEPT_A_WEEK = /\.(png|ico)$/;
+
+function staticResponse(req: Request, filePath: string, file: ReturnType<typeof Bun.file>): Response {
+  // Weak: the gzipped and plain bodies share it.
+  const etag = `W/"${file.size.toString(36)}-${file.lastModified.toString(36)}"`;
+  const headers = {
+    ETag: etag,
+    "Cache-Control": KEPT_A_WEEK.test(filePath) ? "public, max-age=604800" : "no-cache",
+  };
+  if (req.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
+  return new Response(file, { headers });
+}
+
 async function route(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const { pathname } = url;
@@ -958,7 +977,7 @@ async function route(req: Request): Promise<Response> {
     let filePath = pathname === "/" ? "/index.html" : pathname;
     if (!filePath.includes(".")) filePath += ".html";
     const file = Bun.file(`${import.meta.dir}/public${filePath}`);
-    if (await file.exists()) return new Response(file);
+    if (await file.exists()) return staticResponse(req, filePath, file);
 
     return new Response("Not found", { status: 404 });
   } catch (err: any) {
