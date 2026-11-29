@@ -39,13 +39,12 @@
       <h2>Log a workout</h2>
       <span id="rest-timer" class="rest-timer" role="timer" hidden></span>
     </div>
-    <div id="location-bar" class="location-bar"></div>
+    <div class="entry-meta">
+      <label class="date-chip"><span id="date-text"></span><input type="date" id="date" form="add-form" required aria-label="Date" /></label>
+      <div id="location-bar" class="location-bar"></div>
+    </div>
     <form id="add-form">
       <div class="row">
-        <div>
-          <label for="date">Date</label>
-          <input type="date" id="date" required />
-        </div>
         <div>
           <label for="exercise">Exercise</label>
           <input type="text" id="exercise" list="exercise-options" placeholder="e.g. FSQ" required />
@@ -53,7 +52,7 @@
         </div>
       </div>
 
-      <label>Sets</label>
+      <div class="sets-head"><label>Sets</label></div>
       <div id="sets-list"></div>
 
       <div id="rating-field" class="rating-field" hidden>
@@ -62,19 +61,12 @@
         <span class="muted rating-note">How much this took out of you, for the whole workout. 1 is about one heavy compound set.</span>
       </div>
 
-      <div class="workout-location-field">
-        <label for="workout-location">Location</label>
-        <input type="text" id="workout-location" maxlength="80" placeholder="Where, e.g. Home gym" />
-      </div>
-
       <div class="status" id="add-status"></div>
       <div class="add-actions">
+        <span class="muted bulk-link">Or <a href="/bulk.html">bulk upload</a>.</span>
         <button type="submit" class="primary">Save workout</button>
       </div>
     </form>
-    <p class="muted" style="margin:0.7rem 0 0; font-size:0.85rem;">
-      Or <a href="/bulk.html">bulk upload</a>.
-    </p>
   </section>
 
   <section>

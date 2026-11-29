@@ -338,11 +338,63 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 }
 
 #sets-list { margin-bottom: 0.5rem; }
-/* Where you are, under the form's heading: one quiet line until it's
-   changed, when it opens into a name box and a time-zone picker. */
-.location-bar { font-size: 0.85rem; margin: -0.25rem 0 0.75rem; }
+/* "Sets" and its small "+" share the label's line. */
+.sets-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
+#add-form .sets-head label { margin: 0; }
+.sets-head .add-set-row { min-height: 1.75rem; min-width: 2.25rem; padding: 0 0.55rem; font-size: 1rem; line-height: 1; }
+/* The date and where you are, on one quiet line under the heading. The date
+   is almost always today, so it's a small borderless value that opens the
+   picker when tapped, not a full field; the place opens into a name box and
+   a time-zone picker when changed. */
+.entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  font-size: 0.85rem;
+  margin: -0.25rem 0 0.7rem;
+}
+.date-chip {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--fg);
+  cursor: pointer;
+  border-bottom: 1px dashed var(--muted);
+}
+.card-entry input#date {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+}
+/* The bar's own box is dropped so its lines join the date's: the place sits
+   beside the date, and the "device moved" hint, when there is one, wraps to
+   a line of its own beneath both. */
+.location-bar { display: contents; }
+.location-hint { flex-basis: 100%; }
+.location-edit { flex: 1 1 100%; }
 .location-line, .location-hint, .location-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.location-hint { margin-top: 0.35rem; color: var(--muted); }
+.location-hint { margin-top: 0.2rem; color: var(--muted); }
+.link-button {
+  min-height: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+.link-button:hover { text-decoration: underline; }
+.bulk-link { font-size: 0.85rem; }
 .location-edit .location-name { flex: 1 1 12rem; min-width: 0; }
 .location-edit .location-tz { flex: 1 1 10rem; min-width: 0; max-width: 100%; }
 /* The cardio-only fatigue box: one short number, so it doesn't take a
@@ -350,8 +402,6 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 .rating-field { margin-bottom: 0.5rem; }
 .rating-field input { max-width: 8rem; }
 .rating-note { display: block; font-size: 0.8rem; margin-top: 0.25rem; }
-.workout-location-field { margin-bottom: 0.5rem; }
-.workout-location-field input { max-width: 16rem; }
 /* Where the day was trained, beside its date in the day header. */
 .day-location { color: var(--muted); font-size: 0.8rem; margin-right: 0.6rem; }
 .sets-editor-root { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
@@ -1496,6 +1546,7 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   input[type="text"], input[type="number"], input[type="date"], input:not([type]),
   select, textarea { font-size: 16px; }
   #add-form input[type="text"], #add-form input[type="date"] { font-size: 16px; }
+  .card-entry input#date { font-size: 16px; }
 
   .toolbar input[type="text"] { max-width: none; flex: 1 1 100%; }
 

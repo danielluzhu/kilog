@@ -4,11 +4,39 @@ const $ = (sel) => document.querySelector(sel);
 
 const setsList = $("#sets-list");
 const dateInput = $("#date");
+// The date is almost always today, so it reads as a word rather than a field:
+// the picker sits invisibly over it and opens when it's tapped.
+function showDate() {
+  const d = dateInput.value;
+  $("#date-text").textContent =
+    d === todayIso()
+      ? "Today"
+      : d
+        ? new Date(`${d}T00:00`).toLocaleDateString(undefined, {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            year: d.slice(0, 4) === todayIso().slice(0, 4) ? undefined : "numeric",
+          })
+        : "Pick a date";
+}
 dateInput.value = todayIso();
+showDate();
 // Until it's touched, the date box is "today", so it moves with a change of
 // location; a date typed in by hand stays put.
 let dateIsToday = true;
-dateInput.addEventListener("input", () => (dateIsToday = false));
+dateInput.addEventListener("input", () => {
+  dateIsToday = false;
+  showDate();
+});
+// A desktop browser only opens the picker from its icon, which is hidden.
+dateInput.addEventListener("click", () => {
+  try {
+    dateInput.showPicker();
+  } catch {
+    // no showPicker, or already open: the native behaviour stands
+  }
+});
 
 // ---------- location ----------
 // Where you are: the place a workout is logged at, and the time zone "today"
@@ -30,19 +58,19 @@ function renderLocationBar() {
   if (editingLocation) return;
   const loc = getLocation();
   const device = deviceTimeZone();
+  // The time zone is in the tooltip: it's set with the place and rarely
+  // looked at, so it doesn't get a share of the line.
   const here = loc
-    ? `At <strong>${escapeHtml(loc.name)}</strong> <span class="muted">· ${escapeHtml(
-        timeZoneLabel(loc.timeZone)
-      )} time</span>`
-    : `<span class="muted">No location set · today ends on ${escapeHtml(timeZoneLabel(appTimeZone()))} time</span>`;
+    ? `<span title="${escapeHtml(timeZoneLabel(loc.timeZone))} time">at <strong>${escapeHtml(loc.name)}</strong></span>`
+    : `<span class="muted">no location</span>`;
   const moved =
     device && device !== appTimeZone() && !locationHintDismissed(device)
       ? `<div class="location-hint">This device is on ${escapeHtml(timeZoneLabel(device))} time.
-           <button type="button" class="small location-move">Move there</button>
-           <button type="button" class="small location-stay">Stay</button></div>`
+           <button type="button" class="link-button location-move">move there</button>
+           <button type="button" class="link-button location-stay">stay</button></div>`
       : "";
   bar.innerHTML = `<div class="location-line">${here}
-      <button type="button" class="small location-change">${loc ? "Change" : "Set location"}</button></div>${moved}`;
+      <button type="button" class="link-button location-change">${loc ? "change" : "set"}</button></div>${moved}`;
   bar.querySelector(".location-change").onclick = () => editLocation(loc?.timeZone ?? device ?? appTimeZone());
   bar.querySelector(".location-move")?.addEventListener("click", () => editLocation(device, true));
   bar.querySelector(".location-stay")?.addEventListener("click", () => {
@@ -98,16 +126,9 @@ function editLocation(timeZone, moving = false) {
   };
 }
 
-// Where this workout happened: where you are, unless typed over. Kept after a
-// save like the date, so a session at one place is typed once.
-const workoutLocationInput = $("#workout-location");
-let workoutLocationIsDefault = true;
-workoutLocationInput.value = getLocation()?.name ?? "";
-workoutLocationInput.addEventListener("input", () => (workoutLocationIsDefault = false));
-
 document.addEventListener("locationchange", () => {
   if (dateIsToday) dateInput.value = todayIso();
-  if (workoutLocationIsDefault) workoutLocationInput.value = getLocation()?.name ?? "";
+  showDate();
   renderLocationBar();
   refreshLog(); // which days start open follows "today"
 });
@@ -117,8 +138,12 @@ renderLocationBar();
 // as a whole session, and rows that are wanted are one button away.
 const setsEditor = buildSetsEditor([""]);
 setsList.appendChild(setsEditor.el);
-// The two things done at the end of an entry sit at the two ends of one row.
-$(".add-actions").prepend(setsEditor.addButton);
+// Rarely used here (a session is mostly typed into the one row), so it's a
+// small "+" beside the label rather than a button of its own row.
+setsEditor.addButton.textContent = "+";
+setsEditor.addButton.title = "Add set";
+setsEditor.addButton.setAttribute("aria-label", "Add set");
+$(".sets-head").append(setsEditor.addButton);
 
 let dictionary = [];
 
@@ -238,8 +263,9 @@ $("#add-form").addEventListener("submit", async (e) => {
   // logged today mustn't clear the rating it was given.
   const rating = $("#fatigue-rating").value.trim();
   if (isCardio(exercise) && rating !== "") body.fatigueRating = rating;
-  // Likewise blank sends nothing, so it can't wipe a location already there.
-  const where = workoutLocationInput.value.trim();
+  // Logged where you are; a workout done elsewhere is changed from its row.
+  // No location sends nothing, so it can't wipe one already there.
+  const where = getLocation()?.name;
   if (where) body.location = where;
 
   if (!date || !exercise) {
