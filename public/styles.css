@@ -338,10 +338,6 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 }
 
 #sets-list { margin-bottom: 0.5rem; }
-/* "Sets" and its small "+" share the label's line. */
-.sets-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
-#add-form .sets-head label { margin: 0; }
-.sets-head .add-set-row { min-height: 1.75rem; min-width: 2.25rem; padding: 0 0.55rem; font-size: 1rem; line-height: 1; }
 /* The date and where you are, on one quiet line under the heading. The date
    is almost always today, so it's a small borderless value that opens the
    picker when tapped, not a full field; the place opens into a name box and
@@ -406,6 +402,11 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 .day-location { color: var(--muted); font-size: 0.8rem; margin-right: 0.6rem; }
 .sets-editor-root { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 .sets-editor-buttons { display: flex; gap: 0.4rem; }
+/* The log form's small "+": the rows and the button sit side by side, the
+   button aligned to the bottom, so it ends the last set's line. */
+.sets-editor-root.inline-add { flex-direction: row; align-items: flex-end; }
+.sets-editor-root.inline-add .sets-editor { flex: 1 1 auto; min-width: 0; }
+.sets-editor-root.inline-add .add-set-row { flex-shrink: 0; min-width: 2.25rem; padding: 0 0.55rem; font-size: 1rem; }
 .sets-editor { display: flex; flex-direction: column; gap: 0.35rem; align-self: stretch; }
 .set-input-row { display: flex; gap: 0.5rem; align-items: center; }
 .set-input-row span { width: 2.5rem; color: var(--muted); font-size: 0.85rem; }

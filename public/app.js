@@ -139,11 +139,12 @@ renderLocationBar();
 const setsEditor = buildSetsEditor([""]);
 setsList.appendChild(setsEditor.el);
 // Rarely used here (a session is mostly typed into the one row), so it's a
-// small "+" beside the label rather than a button of its own row.
+// small "+" at the end of the last set's line rather than a button of its
+// own row.
 setsEditor.addButton.textContent = "+";
 setsEditor.addButton.title = "Add set";
 setsEditor.addButton.setAttribute("aria-label", "Add set");
-$(".sets-head").append(setsEditor.addButton);
+setsEditor.el.classList.add("inline-add");
 
 let dictionary = [];
 
