@@ -626,7 +626,9 @@ const RANGE_PRESETS = [
   { key: "365", label: "Last year", cutoff: () => daysAgoDate(365) },
   { key: "all", label: "All time", cutoff: () => null },
 ];
-let currentRangeKey = "all";
+// The last year by default: recent enough to read today's training against,
+// long enough to show the trend.
+let currentRangeKey = "365";
 
 function currentRangeLabel() {
   return (RANGE_PRESETS.find((r) => r.key === currentRangeKey) ?? RANGE_PRESETS.at(-1)).label;
