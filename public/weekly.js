@@ -34,13 +34,14 @@
 // the heavy back squat, Saturday is the two Olympic pulls, the medium
 // pull-up and dip and the run, and Sunday is off.
 //
-// Tuesday and Thursday cost the legs little. Wednesday's pause front squat,
-// Friday's back squat and Saturday's pulls and run are what they carry in the
+// Tuesday and Thursday cost the legs little. Wednesday's back squat volume,
+// Friday's heavy back squat and Saturday's pulls and run are what they carry in the
 // back half of the week, with the rest day straight after the pulls.
 //
 // The squat is the one movement carrying two heavy days (Monday's front
-// squat, Friday's back squat) with the pause front squat medium between them
-// on Wednesday. Two heavy squat days would normally cost the snatch and the
+// squat, Friday's back squat), each a top set and back-off sets, with the
+// back squat's volume day medium between them on Wednesday — about 70% of the
+// week's squat reps on the back squat, 30% on the front. Two heavy squat days would normally cost the snatch and the
 // clean & jerk their third exposure; the technique doses on Tuesday and
 // Thursday are what buy it back, at a weight light enough not to show up in
 // what the day costs. The three squat days land two days apart each and the
@@ -103,7 +104,9 @@ const DEFAULT_PLAN = {
           note: "Two misses at the same weight ends the exercise for the day." },
         { ex: "SRP", group: "Snatch", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "S",
           note: "Finish the extension; this is not a shrug." },
-        { ex: "FSQ", group: "Squat", load: "heavy", sets: 4, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.78,
+          note: "Back-off sets. If the chest drops by the fourth rep, take 5% off." },
         { ex: "SP", group: "Press", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.78,
           note: "Strict press. Here rather than Tuesday, so the shoulders get 48 hours before the jerk." },
         ...SNATCH_TECHNIQUE,
@@ -124,13 +127,13 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Wednesday",
-      title: "Heavy clean & jerk · pause front squat · clean technique",
+      title: "Heavy clean & jerk · back squat volume · clean technique",
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
         { ex: "CHP", group: "Clean & Jerk", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "CJ" },
-        { ex: "PFSQ", group: "Squat", load: "medium", sets: 4, reps: 3, pctLo: 0.72, pctHi: 0.8, ref: "FSQ",
-          note: "Two seconds in the hole." },
+        { ex: "SQ", group: "Squat", load: "medium", sets: 5, reps: 5, pctLo: 0.7, pctHi: 0.77,
+          note: "The week's squat volume. If the clean & jerk ran long, cut the clean pulls first, then drop to 4×5." },
         ...CLEAN_TECHNIQUE,
       ],
     },
@@ -156,8 +159,9 @@ const DEFAULT_PLAN = {
           note: "Speed under the bar, not another top end." },
         { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.72, pctHi: 0.8,
           note: "Both halves, every rep." },
-        { ex: "SQ", group: "Squat", load: "heavy", sets: 5, reps: 3, pctLo: 0.8, pctHi: 0.87,
-          note: "Back squat." },
+        { ex: "SQ", group: "Squat", load: "heavy", sets: 3, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 4, pctLo: 0.78, pctHi: 0.82,
+          note: "Back-off sets." },
       ],
     },
     {
