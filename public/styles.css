@@ -885,6 +885,13 @@ a.composite-link:hover { border-color: var(--accent); color: var(--accent); }
   line-height: 1.05;
 }
 .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+/* Routine's controls card: its status line takes room only when it says
+   something. */
+.routine-controls #plan-status:empty { display: none; }
+/* Routine's week figures: one short row, their fine print in the tooltip. */
+.routine-stats .stats-row { gap: 0.5rem 2rem; }
+.routine-stats .stat-value { font-size: 1.5rem; }
+.routine-stats .stat-detail { display: none; }
 
 /* Both the single default chart (#chart-wrap) and each dynamically-created
    split section's chart (.chart-wrap) — the tooltip is absolutely positioned
@@ -1486,7 +1493,11 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 
 @media (max-width: 640px) {
   .plan-col-name, .plan-col-num { width: auto; }
-  .plan-day-meta { margin-left: 0; }
+  /* The day's cost rides on its name's line, at the right, and the
+     subtitle takes the full line under both, rather than each taking a
+     line of its own. */
+  .plan-day-meta { order: 1; margin-left: auto; }
+  .plan-day-title { order: 2; flex-basis: 100%; }
   .plan-day { position: relative; }
   .plan-day-chevron { position: absolute; top: 1.15rem; right: 1rem; }
   .plan-day-head { padding-right: 1.25rem; }
@@ -1581,6 +1592,18 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   .stats-row { gap: 1rem 1.25rem; }
   .stat { flex: 1 1 8.5rem; }
   .stat-value { font-size: 1.75rem; white-space: nowrap; }
+
+  /* Routine: the controls and the week's figures are read at a glance
+     before the days below, so on a phone they take as little height as
+     they can. The chips are a step smaller so each choice fits on one line,
+     an empty status takes no room, and the five figures sit three to a row
+     with their fine print kept for the tooltip. */
+  .routine-controls .range-bar { margin-bottom: 0.5rem; gap: 0.3rem; }
+  .routine-controls .range-bar .chip { min-height: 2.1rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+  .routine-stats .stats-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .routine-stats .stat-value { font-size: 1.2rem; }
+  .routine-stats .stat-label { font-size: 0.62rem; line-height: 1.3; }
+  .routine-stats .range-bar .chip { min-height: 2.1rem; padding: 0.25rem 0.6rem; font-size: 0.8rem; }
 
   .rate-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem 1rem; }
   .rate-row-label { grid-column: 1 / -1; }
@@ -1680,6 +1703,10 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   /* Separate borders: Chrome drops collapsed row rules once a cell in the
      row is sticky. */
   .plan-grid { min-width: 30rem; border-collapse: separate; border-spacing: 0; }
+  /* A day's marks stay side by side, so a busy day widens its column
+     (the grid scrolls anyway) instead of stacking and making its row tall. */
+  .plan-grid th, .plan-grid td { padding: 0.4rem 0.3rem; }
+  .plan-grid td.plan-grid-cell { white-space: nowrap; }
   .plan-grid th:first-child, .plan-grid td:first-child {
     position: sticky;
     left: 0;

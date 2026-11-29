@@ -725,16 +725,16 @@ function renderStats() {
   const totals = weekTotals();
   const actual = state.actualWfuPerWeek;
   const tiles = [
-    { value: String(totals.liftDays), label: "lifting days" },
-    { value: String(totals.sets), label: "working sets" },
+    { value: String(totals.liftDays), label: "days" },
+    { value: String(totals.sets), label: "sets" },
     {
       value: round1(totals.wfu).toString(),
-      label: "fatigue units",
+      label: "WFU",
       detail: state.fatigueV2 ? `v2: ${round1(totals.wfuV2)} · ${WFU_EXPLAINER_SHORT}` : WFU_EXPLAINER_SHORT,
     },
     {
       value: actual === null ? "—" : round1(actual).toString(),
-      label: "your recent average",
+      label: "recent avg",
       detail:
         actual === null
           ? ""
@@ -743,13 +743,13 @@ function renderStats() {
     },
     {
       value: String(totals.cardio),
-      label: "runs / hikes",
+      label: "runs",
       detail: totals.cardioOptional ? `+${totals.cardioOptional} optional` : "",
     },
   ];
   $("#week-stats").innerHTML = tiles
     .map(
-      (t) => `<div class="stat">
+      (t) => `<div class="stat" title="${escapeHtml(t.detail || "")}">
         <span class="stat-value">${escapeHtml(t.value)}</span>
         <span class="stat-label">${escapeHtml(t.label)}</span>
         <span class="stat-detail">${escapeHtml(t.detail || "")}</span>
@@ -768,17 +768,13 @@ function renderStats() {
   let verdict;
   if (ratio > 1.25) {
     verdict =
-      `This week plans about ${Math.round((ratio - 1) * 100)}% more load than you've averaged over the ` +
-      `last ${ACTUAL_WINDOW_DAYS} days. That's a real jump — run it as a Medium or Light week first, ` +
-      `or cut a set off the accessories.`;
+      `${Math.round((ratio - 1) * 100)}% above your recent average — run it as Medium or Light first, ` +
+      `or cut accessory sets.`;
   } else if (ratio < 0.75) {
     verdict =
-      `This week plans about ${Math.round((1 - ratio) * 100)}% less load than your recent average, ` +
-      `which is what a Light or Deload week is for. Move up a week type if you're not recovering from something.`;
+      `${Math.round((1 - ratio) * 100)}% below your recent average — fine for a Light or Deload week.`;
   } else {
-    verdict =
-      `That's within ${Math.round(Math.abs(ratio - 1) * 100)}% of your recent average — a load you're ` +
-      `already absorbing, redistributed across the week.`;
+    verdict = `Within ${Math.round(Math.abs(ratio - 1) * 100)}% of your recent average — a load you already absorb.`;
   }
   note.textContent = verdict;
 }
