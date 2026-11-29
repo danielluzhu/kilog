@@ -207,8 +207,6 @@ const WEEK_TYPES = [
     note: "The plan as written. One of these every other week at most — week 1 and week 3 of a four-week wave." },
   { key: "medium", label: "Medium", intensity: 0.95, volume: 0.85,
     note: "A set off most exercises and a few percent off the bar. The default week: enough to progress, cheap enough to repeat." },
-  { key: "light", label: "Light", intensity: 0.88, volume: 0.7,
-    note: "Technique and touch. Use it when sleep, food or life has been bad, rather than skipping the week." },
   { key: "deload", label: "Deload", intensity: 0.8, volume: 0.5,
     note: "Week 4 of the wave. Half the sets, nothing above 80% — this is where the previous three weeks actually turn into strength." },
 ];
@@ -337,6 +335,9 @@ function savePlan() {
 
 function loadPrefs() {
   const prefs = readStored(PREFS_KEY);
+  // There used to be a Light week between Medium and Deload; a browser that
+  // last picked it gets the deload, the nearest thing left.
+  if (prefs && prefs.weekType === "light") prefs.weekType = "deload";
   if (prefs && WEEK_TYPES.some((w) => w.key === prefs.weekType)) state.weekType = prefs.weekType;
   if (prefs && (prefs.basis === "recent" || prefs.basis === "all")) state.basis = prefs.basis;
 }
