@@ -1139,7 +1139,6 @@ function renderGrid() {
     <td class="plan-grid-sets plan-grid-total">${daySets.reduce((a, b) => a + b, 0)}</td>
   </tr>`;
 
-  renderGridGaps(ordered);
   showGridDetail(null);
 }
 
@@ -1158,71 +1157,6 @@ $("#hml-grid").addEventListener("click", (e) => {
   if (!cell) return;
   showGridDetail(cell === gridDetailCell ? null : cell);
 });
-
-// How the week actually covers the goal movements. This is a description,
-// not a verdict: a two-exposure snatch or a second heavy squat day can be a
-// deliberate trade, and a red warning on every load would be the page
-// arguing with a decision that has already been made. It states what the
-// distribution is and leaves the judgement to the reader — the one case it
-// calls a win is full heavy/medium/light coverage, because that is the rule
-// the default was built on.
-function renderGridGaps(ordered) {
-  const notes = new Map();
-  const note = (text, focus) => {
-    if (!notes.has(text)) notes.set(text, []);
-    notes.get(text).push(focus);
-  };
-
-  // Judged per goal lift, not per grid row: a row mixes a lift with the
-  // accessories drawn beside it, and those don't cover for the lift.
-  let checked = 0;
-  for (const goal of GOAL_FOCUSES) {
-    const days = state.plan.days.map((_, i) =>
-      ordered.flatMap((row) => row.cells[i].filter((c) => c.focus === goal))
-    );
-    if (!days.some((cell) => cell.length)) continue;
-    const row = { focus: goal, cells: days };
-    checked += 1;
-    // Technique work counts as the light exposure — it is the lightest thing
-    // a lift is ever asked for, not a fourth category needing its own day.
-    // Heavy is counted in days, not in marks: a day that squats heavy twice is
-    // still one heavy day.
-    const loads = [];
-    let heavy = 0;
-    for (const cell of row.cells) {
-      const onTheDay = cell.map((c) => (c.load === "technique" ? "light" : c.load));
-      if (onTheDay.includes("heavy")) heavy += 1;
-      loads.push(...onTheDay);
-    }
-    if (heavy > 1) note(`${heavy} heavy days`, row.focus);
-    const missing = ["heavy", "medium", "light"].filter((l) => !loads.includes(l));
-    if (missing.length) note(`no ${missing.join(" or ")} day`, row.focus);
-  }
-
-  const el = $("#grid-gaps");
-  if (!el) return;
-
-  if (!checked) {
-    el.textContent = "";
-    el.className = "status";
-    return;
-  }
-  if (!notes.size) {
-    el.textContent = "Every goal movement has a heavy, a medium and a light day.";
-    el.className = "status ok";
-    return;
-  }
-  el.textContent = [...notes.entries()]
-    .map(([text, focuses]) => `${listOf(focuses)}: ${text}`)
-    .join(" · ");
-  el.className = "status plan-coverage";
-}
-
-// "Snatch and Clean & Jerk", "Squat, Pull-up and Dip".
-function listOf(names) {
-  if (names.length <= 1) return names[0] || "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
 
 function renderExerciseOptions() {
   let list = $("#weekly-exercise-options");
