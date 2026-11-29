@@ -1161,15 +1161,27 @@ function renderGrid() {
   // WFU is each movement's share of the week's fatigue units.
   let tfoot = table.querySelector("tfoot");
   if (!tfoot) tfoot = table.appendChild(document.createElement("tfoot"));
-  const daySets = days.map((d) => (d.rest ? 0 : dayTotals(d).sets));
+  const dayTotalsList = days.map((d) => (d.rest ? null : dayTotals(d)));
+  const daySets = dayTotalsList.map((t) => (t ? t.sets : 0));
   const weekWfu = weekTotals();
+  // Two footer rows: sets per day, then fatigue units per day. Each row's
+  // week total sits under its own column, so the corner reads down and across.
   tfoot.innerHTML = `<tr>
     <td class="plan-grid-focus">Sets</td>
     ${daySets.map((n) => `<td class="plan-grid-cell plan-grid-sets">${n || ""}</td>`).join("")}
     <td class="plan-grid-sets plan-grid-total">${daySets.reduce((a, b) => a + b, 0)}</td>
     <td class="plan-grid-sets plan-grid-total" title="working reps this week">${Math.round(
-      days.reduce((n, d) => n + (d.rest ? 0 : dayTotals(d).reps), 0)
+      dayTotalsList.reduce((n, t) => n + (t ? t.reps : 0), 0)
     )}</td>
+    <td class="plan-grid-sets"></td>
+  </tr>
+  <tr>
+    <td class="plan-grid-focus">WFU</td>
+    ${dayTotalsList
+      .map((t) => (t && t.wfu ? wfuCell(t.wfu, t.wfuV2, " plan-grid-cell") : `<td class="plan-grid-cell plan-grid-sets"></td>`))
+      .join("")}
+    <td class="plan-grid-sets"></td>
+    <td class="plan-grid-sets"></td>
     ${wfuCell(weekWfu.wfu, weekWfu.wfuV2, " plan-grid-total")}
   </tr>`;
 
