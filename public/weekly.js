@@ -40,8 +40,8 @@
 //
 // The squat is the one movement carrying two heavy days (Monday's front
 // squat, Friday's back squat), each a top set and back-off sets, with the
-// back squat's volume day medium between them on Wednesday — about 70% of the
-// week's squat reps on the back squat, 30% on the front. Two heavy squat days would normally cost the snatch and the
+// back squat's volume day medium between them on Wednesday — about 60% of the
+// week's squat reps on the back squat (32 of 52), 40% on the front. Two heavy squat days would normally cost the snatch and the
 // clean & jerk their third exposure; the technique doses on Tuesday and
 // Thursday are what buy it back, at a weight light enough not to show up in
 // what the day costs. The three squat days land two days apart each and the
@@ -105,7 +105,7 @@ const DEFAULT_PLAN = {
         { ex: "SRP", group: "Snatch", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "S",
           note: "Finish the extension; this is not a shrug." },
         { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
-        { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.78,
+        { ex: "FSQ", group: "Squat", load: "medium", sets: 4, reps: 4, pctLo: 0.75, pctHi: 0.78,
           note: "Back-off sets. If the chest drops by the fourth rep, take 5% off." },
         { ex: "SP", group: "Press", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.78,
           note: "Strict press. Here rather than Tuesday, so the shoulders get 48 hours before the jerk." },
@@ -132,8 +132,8 @@ const DEFAULT_PLAN = {
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
         { ex: "CHP", group: "Clean & Jerk", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "CJ" },
-        { ex: "SQ", group: "Squat", load: "medium", sets: 5, reps: 5, pctLo: 0.7, pctHi: 0.77,
-          note: "The week's squat volume. If the clean & jerk ran long, cut the clean pulls first, then drop to 4×5." },
+        { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
+          note: "The week's back squat volume. If the clean & jerk ran long, cut the clean pulls first, then drop to 3×5." },
         ...CLEAN_TECHNIQUE,
       ],
     },
@@ -160,7 +160,7 @@ const DEFAULT_PLAN = {
         { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.72, pctHi: 0.8,
           note: "Both halves, every rep." },
         { ex: "SQ", group: "Squat", load: "heavy", sets: 3, reps: 2, pctLo: 0.85, pctHi: 0.9 },
-        { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 4, pctLo: 0.78, pctHi: 0.82,
+        { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 3, pctLo: 0.78, pctHi: 0.82,
           note: "Back-off sets." },
       ],
     },
