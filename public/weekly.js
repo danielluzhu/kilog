@@ -1055,6 +1055,7 @@ function renderGrid() {
         ex: day.cardio.activity || "Cardio",
         load: day.cardio.load || "light",
         optional: Boolean(day.cardio.optional),
+        cardio: true,
       });
     }
   });
@@ -1108,8 +1109,8 @@ function renderGrid() {
                       .map(
                         (c) =>
                           `<span class="plan-grid-mark load-${escapeHtml(c.load || "light")}${
-                            c.optional ? " plan-grid-mark-optional" : ""
-                          }" title="${escapeHtml(c.ex)}${c.optional ? " (optional)" : ""}">${escapeHtml(c.ex)}</span>`
+                            c.cardio ? " plan-grid-mark-cardio" : ""
+                          }${c.optional ? " plan-grid-mark-optional" : ""}" title="${escapeHtml(c.ex)}${c.optional ? " (optional)" : ""}">${escapeHtml(c.ex)}</span>`
                       )
                       .join("")
                   : ""

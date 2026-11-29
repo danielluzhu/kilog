@@ -1473,6 +1473,12 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   border-color: var(--tier-technique);
   color: var(--tier-technique);
 }
+/* Cardio is green wherever Routine shows it, whatever load it's marked. */
+.plan-grid-mark.plan-grid-mark-cardio {
+  background: color-mix(in srgb, var(--tier-cardio) 18%, transparent);
+  border-color: var(--tier-cardio);
+  color: var(--tier-cardio);
+}
 /* The phone's short labels (one-letter days, short row names) and the line
    that spells out a tapped cell; both only on a phone. */
 .plan-grid .grid-narrow { display: none; }
@@ -1728,7 +1734,9 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   .plan-grid .plan-grid-mark.load-medium { background: var(--tier-compound); }
   .plan-grid .plan-grid-mark.load-light { background: color-mix(in srgb, var(--muted) 45%, transparent); border-color: transparent; }
   .plan-grid .plan-grid-mark.load-technique { background: var(--tier-technique); }
+  .plan-grid .plan-grid-mark.plan-grid-mark-cardio { background: var(--tier-cardio); border-color: transparent; }
   .plan-grid .plan-grid-mark-optional { background: transparent; border: 1.5px dashed var(--muted); }
+  .plan-grid .plan-grid-mark-cardio.plan-grid-mark-optional { border-color: var(--tier-cardio); }
   .grid-detail:not(:empty) { display: block; }
   /* The legend keys the dots, so it shows them too. */
   .plan-legend .plan-grid-mark { background: none; border: none; color: var(--fg); font-weight: 500; padding: 0 0.3rem 0 0; }
@@ -1745,6 +1753,7 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   .plan-legend .load-medium::before { background: var(--tier-compound); }
   .plan-legend .load-light::before { background: color-mix(in srgb, var(--muted) 45%, transparent); }
   .plan-legend .load-technique::before { background: var(--tier-technique); }
+  .plan-legend .plan-grid-mark-cardio::before { background: var(--tier-cardio); }
 
   /* Lapse's exercise picker is the way into the page, not the page: the
      field's placeholder already says what it's for, and the shortcuts ride
