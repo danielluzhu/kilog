@@ -18,16 +18,17 @@
 // Six training days and one rest day, built around two priorities:
 //
 //   Primary   snatch, clean & jerk — each gets a heavy day of its own, a
-//             shared medium day on Friday, and a light technique dose on
-//             Tuesday, Thursday and Saturday. The heavy days also close on
+//             shared medium day on Friday, and a light day from the hang
+//             (Tuesday's hang clean, Thursday's hang snatch), with a
+//             technique dose on Saturday. The heavy days also close on
 //             that lift's technique drills. Every technique session is the
 //             full drill list for its lift (SNATCH_TECHNIQUE, CLEAN_TECHNIQUE).
 //   Secondary weighted pull-up, weighted dip — one heavy day together on
 //             Thursday, and a medium day on Saturday.
 //
 // Snatch and front squat are heavy Monday, with the medium strict press after
-// them, and clean & jerk Wednesday, with an easy Tuesday of technique,
-// bodybuilding and core between them. Thursday is
+// them, and clean & jerk Wednesday, with an easy Tuesday of light hang
+// cleans, bodybuilding and core between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
@@ -44,9 +45,8 @@
 // squat, Friday's back squat), each a top set and back-off sets, with the
 // back squat's volume day medium between them on Wednesday — about 60% of the
 // week's squat reps on the back squat (32 of 52), 40% on the front. Two heavy squat days would normally cost the snatch and the
-// clean & jerk their third exposure; the technique doses on Tuesday and
-// Thursday are what buy it back, at a weight light enough not to show up in
-// what the day costs. The three squat days land two days apart each and the
+// clean & jerk their third exposure; the light hang days on Tuesday and
+// Thursday are what buy it back, at a weight light enough to cost little. The three squat days land two days apart each and the
 // weekend squats nothing, so the longest gap in the rotation is the one that
 // runs into the rest day — Friday's back squat to Monday's front squat, a
 // full three days.
@@ -116,10 +116,10 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Technique touch · bodybuilding · core",
+      title: "Light hang clean · bodybuilding · core",
       slots: [
-        ...SNATCH_TECHNIQUE,
-        ...CLEAN_TECHNIQUE,
+        { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
+          note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
         { ex: "BB", group: "Pulls", load: "light", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
         { ex: "BB", group: "Press", load: "light", sets: 3, reps: 12,
@@ -142,10 +142,10 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Thursday",
-      title: "Technique touch · heavy pull-up + dip · row",
+      title: "Light hang snatch · heavy pull-up + dip · row",
       slots: [
-        ...SNATCH_TECHNIQUE,
-        ...CLEAN_TECHNIQUE,
+        { ex: "HS", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "S",
+          note: "From the knee, before the pull-ups while the grip is fresh." },
         { ex: "PLU", group: "Pull-up", load: "heavy", sets: 4, reps: 3, pctLo: 0.88, pctHi: 0.93,
           note: "Dead hang to chin over the bar, no kip." },
         { ex: "D", group: "Dip", load: "heavy", sets: 4, reps: 3, pctLo: 0.88, pctHi: 0.93,
