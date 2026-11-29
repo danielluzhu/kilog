@@ -129,12 +129,12 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Wednesday",
-      title: "Heavy clean & jerk · jerk · back squat volume · clean technique",
+      title: "Heavy clean & jerk · clean doubles · back squat volume · clean technique",
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
-        { ex: "J", group: "Jerk", load: "medium", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.88, ref: "CJ",
-          note: "From the rack, off the clean & jerk's max — the only jerk practice besides the lift itself. Skip it on a day the singles went badly." },
+        { ex: "C", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
+          note: "Clean only — the clean is what limits the clean & jerk. Off the clean & jerk's max; every rep caught in the same spot." },
         { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
           note: "The week's back squat volume. If the clean & jerk ran long, drop to 3×5." },
         ...CLEAN_TECHNIQUE,
