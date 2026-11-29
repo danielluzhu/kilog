@@ -8,17 +8,19 @@ const dateInput = $("#date");
 // the picker sits invisibly over it and opens when it's tapped.
 function showDate() {
   const d = dateInput.value;
-  $("#date-text").textContent =
-    d === todayIso()
-      ? "Today"
-      : d
-        ? new Date(`${d}T00:00`).toLocaleDateString(undefined, {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-            year: d.slice(0, 4) === todayIso().slice(0, 4) ? undefined : "numeric",
-          })
-        : "Pick a date";
+  if (!d) {
+    $("#date-text").textContent = "Pick a date";
+    return;
+  }
+  // The date itself is always shown, with "Today" beside it when it is,
+  // so what's being logged against is never hidden behind a word.
+  const text = new Date(`${d}T00:00`).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: d.slice(0, 4) === todayIso().slice(0, 4) ? undefined : "numeric",
+  });
+  $("#date-text").textContent = d === todayIso() ? `Today · ${text}` : text;
 }
 dateInput.value = todayIso();
 showDate();
