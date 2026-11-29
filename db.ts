@@ -14,6 +14,13 @@ db.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+  -- Where a workout happened. Keyed by workouts.id, which AUTOINCREMENT
+  -- never reuses, so a row left behind by a workout deleted some other way
+  -- can't attach itself to a new one.
+  CREATE TABLE IF NOT EXISTS private.workout_locations (
+    workout_id INTEGER PRIMARY KEY,
+    location TEXT NOT NULL
+  );
 `);
 
 db.exec(`

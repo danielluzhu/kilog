@@ -131,6 +131,17 @@ function listWorkoutsGrouped(url: URL) {
     }
   }
 
+  // Where each workout happened, only for a caller that asks: the static
+  // export doesn't, so the published site never carries them.
+  const withLocations = url.searchParams.get("locations") === "1";
+  const locations = new Map<number, string>();
+  if (withLocations && ids.length) {
+    const rows = db
+      .query(`SELECT workout_id, location FROM private.workout_locations WHERE workout_id IN (${ids.map(() => "?").join(",")})`)
+      .all(...ids) as { workout_id: number; location: string }[];
+    for (const r of rows) locations.set(r.workout_id, r.location);
+  }
+
   const workoutsByDate = new Map<string, any[]>();
   for (const w of workouts) {
     if (!workoutsByDate.has(w.date)) workoutsByDate.set(w.date, []);
@@ -140,6 +151,7 @@ function listWorkoutsGrouped(url: URL) {
       exerciseName: dict.get(w.exercise) || null,
       sets: setsByWorkout.get(w.id) ?? [],
       fatigueRating: w.fatigue_rating,
+      ...(withLocations ? { location: locations.get(w.id) ?? null } : {}),
       ...(v2 ? { fatigueV2: v2.get(w.id) ?? 0 } : {}),
     });
   }
@@ -205,6 +217,7 @@ function createWorkout(body: any) {
 
   if (!date || !exercise) throw new Error("date and exercise are required");
   const fatigueRating = parseFatigueRating(body);
+  const location = parseLocation(body);
 
   const {
     id,
@@ -215,10 +228,29 @@ function createWorkout(body: any) {
     if (fatigueRating !== undefined) {
       db.prepare("UPDATE workouts SET fatigue_rating = ? WHERE id = ?").run(fatigueRating, saved.id);
     }
+    if (location !== undefined) setWorkoutLocation(saved.id, location);
     return saved;
   })();
 
   return { id, date, exercise: savedExercise, sets: allSets };
+}
+
+// Where a workout happened, kept in private.db (see db.ts). Absent leaves it
+// alone; "" or null clears it.
+function parseLocation(body: any): string | null | undefined {
+  if (!body || !Object.prototype.hasOwnProperty.call(body, "location")) return undefined;
+  const v = String(body.location ?? "").trim();
+  if (v.length > 80) throw new Error("location must be at most 80 characters");
+  return v || null;
+}
+
+function setWorkoutLocation(id: number, location: string | null) {
+  if (location === null) db.prepare("DELETE FROM private.workout_locations WHERE workout_id = ?").run(id);
+  else
+    db.prepare(
+      `INSERT INTO private.workout_locations (workout_id, location) VALUES (?, ?)
+       ON CONFLICT(workout_id) DO UPDATE SET location = excluded.location`
+    ).run(id, location);
 }
 
 // A cardio workout's fatigue, in WFU, typed in by hand. Same present-vs-absent
@@ -244,6 +276,7 @@ function updateWorkout(id: number, body: any) {
     : [];
   if (!date || !typedExercise) throw new Error("date and exercise are required");
   const fatigueRating = parseFatigueRating(body);
+  const location = parseLocation(body);
 
   const exists = db.query("SELECT id FROM workouts WHERE id = ?").get(id);
   if (!exists) throw new Error("not found");
@@ -259,6 +292,7 @@ function updateWorkout(id: number, body: any) {
     if (fatigueRating !== undefined) {
       db.prepare("UPDATE workouts SET fatigue_rating = ? WHERE id = ?").run(fatigueRating, id);
     }
+    if (location !== undefined) setWorkoutLocation(id, location);
     db.prepare("DELETE FROM sets WHERE workout_id = ?").run(id);
     const insertSet = db.prepare("INSERT INTO sets (workout_id, set_number, value) VALUES (?, ?, ?)");
     sets.forEach((value, i) => insertSet.run(id, i + 1, value));
@@ -281,6 +315,14 @@ function updateWorkout(id: number, body: any) {
             ORDER BY id LIMIT 1)
          WHERE id = ? AND fatigue_rating IS NULL`
       ).run(id);
+      // Likewise a location.
+      const folded = collisions.map((c) => c.id).join(",");
+      db.prepare(
+        `INSERT OR IGNORE INTO private.workout_locations (workout_id, location)
+         SELECT ?, location FROM private.workout_locations
+          WHERE workout_id IN (${folded}) ORDER BY workout_id LIMIT 1`
+      ).run(id);
+      db.prepare(`DELETE FROM private.workout_locations WHERE workout_id IN (${folded})`).run();
       for (const c of collisions) {
         const extra = (
           db.query("SELECT value FROM sets WHERE workout_id = ? ORDER BY set_number").all(c.id) as {
@@ -341,6 +383,7 @@ function bulkCreateWorkouts(body: any) {
 function deleteWorkout(id: number) {
   const result = db.prepare("DELETE FROM workouts WHERE id = ?").run(id);
   if (result.changes === 0) throw new Error("not found");
+  db.prepare("DELETE FROM private.workout_locations WHERE workout_id = ?").run(id);
 }
 
 // One lean row per logged workout for the Volume chart: enough to bucket by

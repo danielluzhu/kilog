@@ -98,8 +98,16 @@ function editLocation(timeZone, moving = false) {
   };
 }
 
+// Where this workout happened: where you are, unless typed over. Kept after a
+// save like the date, so a session at one place is typed once.
+const workoutLocationInput = $("#workout-location");
+let workoutLocationIsDefault = true;
+workoutLocationInput.value = getLocation()?.name ?? "";
+workoutLocationInput.addEventListener("input", () => (workoutLocationIsDefault = false));
+
 document.addEventListener("locationchange", () => {
   if (dateIsToday) dateInput.value = todayIso();
+  if (workoutLocationIsDefault) workoutLocationInput.value = getLocation()?.name ?? "";
   renderLocationBar();
   refreshLog(); // which days start open follows "today"
 });
@@ -230,6 +238,9 @@ $("#add-form").addEventListener("submit", async (e) => {
   // logged today mustn't clear the rating it was given.
   const rating = $("#fatigue-rating").value.trim();
   if (isCardio(exercise) && rating !== "") body.fatigueRating = rating;
+  // Likewise blank sends nothing, so it can't wipe a location already there.
+  const where = workoutLocationInput.value.trim();
+  if (where) body.location = where;
 
   if (!date || !exercise) {
     status.textContent = "Date and exercise are required.";
@@ -297,6 +308,7 @@ async function fetchLog(reset) {
   const params = new URLSearchParams({ limit: DAYS_PER_PAGE, offset: dayOffset });
   if (currentSearch) params.set("search", currentSearch);
   if (fatigueV2Shown()) params.set("fatigueV2", "1");
+  params.set("locations", "1");
   const res = await fetch(`/api/workouts?${params}`);
   return res.json();
 }
@@ -348,13 +360,17 @@ function dayHeaderHtml(date, workouts, v2) {
         )} WFU${v2 === undefined ? "" : ` · v2 ${formatFatigueUnits(v2)}`}</span>`
       : "";
 
-  // Folded, the header still says what was trained.
+  // Folded, the header still says what was trained, and where.
   const exercises = workouts.map((w) => escapeHtml(w.exercise)).join(" · ");
+  const places = [...new Set(workouts.map((w) => w.location).filter(Boolean))];
+  const where = places.length
+    ? `<span class="day-location">${places.map(escapeHtml).join(" · ")}</span>`
+    : "";
 
   return `
     <td colspan="3">
       <span class="day-chevron" aria-hidden="true">\u203A</span>
-      <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>
+      <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>${where}
       <span class="day-summary">
         <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}${tierPills}
       </span>
@@ -385,6 +401,7 @@ function renderDays(days, append) {
       tr.dataset.exercise = w.exercise;
       tr.dataset.sets = JSON.stringify(w.sets);
       tr.dataset.rating = w.fatigueRating ?? "";
+      tr.dataset.location = w.location ?? "";
       tr.innerHTML = rowHtml(w);
       tbody.appendChild(tr);
     }
@@ -500,9 +517,11 @@ function startEdit(tr) {
   tr.classList.add("edit-row");
   tr.innerHTML = `
     <td>
-      <div class="edit-fields" style="display:flex; gap:0.4rem;">
+      <div class="edit-fields" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
         <input type="date" class="edit-date" value="${escapeHtml(date)}" title="Date" style="max-width:9.5rem" />
         <input type="text" class="edit-exercise" value="${escapeHtml(exercise)}" title="Exercise" />
+        <input type="text" class="edit-location" value="${escapeHtml(tr.dataset.location)}" title="Location"
+               placeholder="Location" maxlength="80" />
         ${ratingField}
       </div>
     </td>
@@ -525,7 +544,7 @@ async function saveEdit(tr, id, editor) {
   const date = tr.querySelector(".edit-date").value.trim();
   const exercise = tr.querySelector(".edit-exercise").value.trim();
   const sets = editor.values();
-  const body = { date, exercise, sets };
+  const body = { date, exercise, sets, location: tr.querySelector(".edit-location").value.trim() };
   // Only sent where the box was offered, so editing a lift can't clear a
   // rating it was never shown.
   const rating = tr.querySelector(".edit-rating");

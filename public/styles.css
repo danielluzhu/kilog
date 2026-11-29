@@ -350,6 +350,10 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 .rating-field { margin-bottom: 0.5rem; }
 .rating-field input { max-width: 8rem; }
 .rating-note { display: block; font-size: 0.8rem; margin-top: 0.25rem; }
+.workout-location-field { margin-bottom: 0.5rem; }
+.workout-location-field input { max-width: 16rem; }
+/* Where the day was trained, beside its date in the day header. */
+.day-location { color: var(--muted); font-size: 0.8rem; margin-right: 0.6rem; }
 .sets-editor-root { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 .sets-editor-buttons { display: flex; gap: 0.4rem; }
 .sets-editor { display: flex; flex-direction: column; gap: 0.35rem; align-self: stretch; }
