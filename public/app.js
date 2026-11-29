@@ -397,11 +397,15 @@ function dayHeaderHtml(date, workouts, v2) {
 
   return `
     <td colspan="3">
-      <span class="day-chevron" aria-hidden="true">\u203A</span>
-      <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>${where}
-      <span class="day-summary">
-        <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}${tierPills}
-      </span>
+      <div class="day-head">
+        <span class="day-chevron" aria-hidden="true">\u203A</span>
+        <div class="day-head-body">
+          <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>${where}
+          <span class="day-summary">
+            <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}${tierPills}
+          </span>
+        </div>
+      </div>
     </td>
   `;
 }

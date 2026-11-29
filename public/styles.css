@@ -619,6 +619,12 @@ tr.day-header-row:hover td { background: color-mix(in srgb, var(--fg) 4%, var(--
   transition: transform 0.15s ease;
 }
 tr.day-header-row.is-collapsed .day-chevron { transform: none; }
+/* The chevron keeps a column of its own, so whatever wraps under the date
+   (the set count, the pills) starts at the date's left edge, not under the
+   chevron. */
+.day-head { display: flex; align-items: baseline; }
+.day-chevron { flex: none; }
+.day-head-body { flex: 1 1 auto; min-width: 0; }
 .log-table tbody tr.day-folded { display: none; }
 .day-heading { margin-right: 0.6rem; }
 .day-summary { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem; font-weight: normal; }
