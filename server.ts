@@ -80,11 +80,16 @@ function listWorkoutsGrouped(url: URL) {
 
   const workouts = db
     .query(
-      `SELECT id, date, exercise FROM workouts
+      `SELECT id, date, exercise, fatigue_rating FROM workouts
        WHERE date IN (${datePlaceholders}) ${extraFilter}
        ORDER BY date DESC, id ASC`
     )
-    .all(...dates, ...searchParams) as { id: number; date: string; exercise: string }[];
+    .all(...dates, ...searchParams) as {
+    id: number;
+    date: string;
+    exercise: string;
+    fatigue_rating: number | null;
+  }[];
 
   const ids = workouts.map((w) => w.id);
   const setRows = ids.length
@@ -134,6 +139,7 @@ function listWorkoutsGrouped(url: URL) {
       exercise: w.exercise,
       exerciseName: dict.get(w.exercise) || null,
       sets: setsByWorkout.get(w.id) ?? [],
+      fatigueRating: w.fatigue_rating,
       ...(v2 ? { fatigueV2: v2.get(w.id) ?? 0 } : {}),
     });
   }
@@ -198,14 +204,36 @@ function createWorkout(body: any) {
     : [];
 
   if (!date || !exercise) throw new Error("date and exercise are required");
+  const fatigueRating = parseFatigueRating(body);
 
   const {
     id,
     exercise: savedExercise,
     sets: allSets,
-  } = db.transaction(() => appendSetsToWorkout(date, exercise, sets))();
+  } = db.transaction(() => {
+    const saved = appendSetsToWorkout(date, exercise, sets);
+    if (fatigueRating !== undefined) {
+      db.prepare("UPDATE workouts SET fatigue_rating = ? WHERE id = ?").run(fatigueRating, saved.id);
+    }
+    return saved;
+  })();
 
   return { id, date, exercise: savedExercise, sets: allSets };
+}
+
+// A cardio workout's fatigue, in WFU, typed in by hand. Same present-vs-absent
+// contract as the dictionary's fields: absent leaves the stored rating alone,
+// null or "" clears it, and 0 is a rating.
+const MAX_FATIGUE_RATING = 50;
+
+function parseFatigueRating(body: any): number | null | undefined {
+  if (!body || !Object.prototype.hasOwnProperty.call(body, "fatigueRating")) return undefined;
+  const raw = body.fatigueRating;
+  if (raw === null || String(raw).trim() === "") return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) throw new Error("fatigueRating must be a number of 0 or more");
+  if (n > MAX_FATIGUE_RATING) throw new Error(`fatigueRating must be at most ${MAX_FATIGUE_RATING}`);
+  return n;
 }
 
 function updateWorkout(id: number, body: any) {
@@ -215,6 +243,7 @@ function updateWorkout(id: number, body: any) {
     ? body.sets.map((s: unknown) => String(s ?? "").trim()).filter((s: string) => s !== "")
     : [];
   if (!date || !typedExercise) throw new Error("date and exercise are required");
+  const fatigueRating = parseFatigueRating(body);
 
   const exists = db.query("SELECT id FROM workouts WHERE id = ?").get(id);
   if (!exists) throw new Error("not found");
@@ -227,6 +256,9 @@ function updateWorkout(id: number, body: any) {
 
   return db.transaction(() => {
     db.prepare("UPDATE workouts SET date = ?, exercise = ? WHERE id = ?").run(date, exercise, id);
+    if (fatigueRating !== undefined) {
+      db.prepare("UPDATE workouts SET fatigue_rating = ? WHERE id = ?").run(fatigueRating, id);
+    }
     db.prepare("DELETE FROM sets WHERE workout_id = ?").run(id);
     const insertSet = db.prepare("INSERT INTO sets (workout_id, set_number, value) VALUES (?, ?, ?)");
     sets.forEach((value, i) => insertSet.run(id, i + 1, value));
@@ -240,6 +272,15 @@ function updateWorkout(id: number, body: any) {
 
     let finalSets = sets;
     if (collisions.length > 0) {
+      // A rating on a row folded in survives the merge, unless this one has
+      // its own.
+      db.prepare(
+        `UPDATE workouts SET fatigue_rating = (
+           SELECT fatigue_rating FROM workouts
+            WHERE id IN (${collisions.map((c) => c.id).join(",")}) AND fatigue_rating IS NOT NULL
+            ORDER BY id LIMIT 1)
+         WHERE id = ? AND fatigue_rating IS NULL`
+      ).run(id);
       for (const c of collisions) {
         const extra = (
           db.query("SELECT value FROM sets WHERE workout_id = ? ORDER BY set_number").all(c.id) as {
@@ -316,7 +357,7 @@ function listVolume() {
     .query(
       `SELECT w.id, w.date, w.exercise, d.full_name AS exerciseName,
               d.movement_pattern AS movementPattern, d.fatigue_tier AS fatigueTier,
-              d.fatigue_multiplier AS fatigueMultiplier,
+              d.fatigue_multiplier AS fatigueMultiplier, w.fatigue_rating AS fatigueRating,
               -- In set order: a bare rep count takes the weight of the set
               -- before it, so v2 reads the sets in the order they were done.
               (SELECT GROUP_CONCAT(value, char(31))

@@ -105,8 +105,9 @@ function priceRows() {
     }))
     // A malformed date can't be placed on a timeline; dropping it beats
     // silently bucketing it under today. A session of nothing but misses
-    // stays: it counts no sets, but v2 prices it.
-    .filter((r) => r.day !== null && (r.setCount > 0 || r.wfuV2 > 0));
+    // stays: it counts no sets, but v2 prices it. So does a rated cardio
+    // workout whose lines don't count as sets.
+    .filter((r) => r.day !== null && (r.setCount > 0 || r.wfu > 0 || r.wfuV2 > 0));
 }
 
 // ---------- bucketing ----------

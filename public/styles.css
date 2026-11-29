@@ -338,6 +338,11 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 }
 
 #sets-list { margin-bottom: 0.5rem; }
+/* The cardio-only fatigue box: one short number, so it doesn't take a
+   field's full width. */
+.rating-field { margin-bottom: 0.5rem; }
+.rating-field input { max-width: 8rem; }
+.rating-note { display: block; font-size: 0.8rem; margin-top: 0.25rem; }
 .sets-editor-root { display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
 .sets-editor-buttons { display: flex; gap: 0.4rem; }
 .sets-editor { display: flex; flex-direction: column; gap: 0.35rem; align-self: stretch; }

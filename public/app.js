@@ -72,6 +72,17 @@ function markLogged() {
 function syncAddFormSledVisibility() {
   const abbrev = $("#exercise").value.trim();
   setsEditor.setStartingLoadKind(startingLoadKindFor(dictionary, abbrev, nameFor(abbrev)));
+  $("#rating-field").hidden = !isCardio(abbrev);
+}
+
+// Cardio is the one place a workout's fatigue is typed in rather than worked
+// out from its sets (see workoutFatigueUnits), so the box only shows there.
+const FATIGUE_RATING_HELP =
+  "What the whole workout cost, in WFU — the units every fatigue total is in. " +
+  "1 is about one heavy compound set. Leave it blank to use the default for cardio.";
+
+function isCardio(abbrev) {
+  return Boolean(abbrev) && classifyFatigueTier(abbrev, nameFor(abbrev)) === "cardio";
 }
 $("#exercise").addEventListener("input", syncAddFormSledVisibility);
 
@@ -115,6 +126,11 @@ $("#add-form").addEventListener("submit", async (e) => {
   const date = dateInput.value;
   const exercise = $("#exercise").value.trim();
   const sets = setsEditor.values();
+  const body = { date, exercise, sets };
+  // Blank sends nothing rather than null: adding a line to a run already
+  // logged today mustn't clear the rating it was given.
+  const rating = $("#fatigue-rating").value.trim();
+  if (isCardio(exercise) && rating !== "") body.fatigueRating = rating;
 
   if (!date || !exercise) {
     status.textContent = "Date and exercise are required.";
@@ -126,7 +142,7 @@ $("#add-form").addEventListener("submit", async (e) => {
     const res = await fetch("/api/workouts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date, exercise, sets }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error((await res.json()).error || "Failed to save");
 
@@ -134,6 +150,8 @@ $("#add-form").addEventListener("submit", async (e) => {
     status.textContent = "Saved!";
     status.className = "status ok";
     $("#exercise").value = "";
+    $("#fatigue-rating").value = "";
+    $("#rating-field").hidden = true;
     setsEditor.reset([""]);
     dateInput.value = date; // keep date for logging multiple exercises same day
 
@@ -199,7 +217,7 @@ function summarizeDay(workouts) {
   for (const w of workouts) {
     const n = countSets(w.sets);
     total += n;
-    fatigueUnits += n * fatigueMultiplier(w.exercise, w.exerciseName);
+    fatigueUnits += workoutFatigueUnits(w.sets, w.exercise, w.exerciseName, w.fatigueRating);
     byTier[classifyFatigueTier(w.exercise, w.exerciseName)] += n;
   }
   return { total, byTier, fatigueUnits };
@@ -267,6 +285,7 @@ function renderDays(days, append) {
       tr.dataset.date = day.date;
       tr.dataset.exercise = w.exercise;
       tr.dataset.sets = JSON.stringify(w.sets);
+      tr.dataset.rating = w.fatigueRating ?? "";
       tr.innerHTML = rowHtml(w);
       tbody.appendChild(tr);
     }
@@ -334,12 +353,19 @@ function rowHtml(w) {
   // but misses has v2 and no sets.
   const n = countSets(w.sets);
   const mult = fatigueMultiplier(w.exercise, w.exerciseName);
+  // A rated cardio workout costs its rating, whatever its lines count as.
+  const rated = hasFatigueRating(fatigueTier, w.fatigueRating);
+  const wfu = rated ? Number(w.fatigueRating) : n * mult;
   const v2 = fatigueV2Shown() ? w.fatigueV2 : undefined;
   const setCountTitle =
-    `x${mult} fatigue = ${formatFatigueUnits(n * mult)} WFU. ${WFU_EXPLAINER}` +
+    (rated
+      ? `Rated by hand: ${formatFatigueUnits(wfu)} WFU for the whole workout. `
+      : `x${mult} fatigue = ${formatFatigueUnits(wfu)} WFU. `) +
+    WFU_EXPLAINER +
     (v2 === undefined ? "" : `\n\n${FATIGUE_V2_EXPLAINER}`);
   const parts = [];
-  if (n) parts.push(`${n} set${n === 1 ? "" : "s"}`, `${formatFatigueUnits(n * mult)} WFU`);
+  if (n) parts.push(`${n} set${n === 1 ? "" : "s"}`);
+  if (n || rated) parts.push(`${formatFatigueUnits(wfu)} WFU${rated ? " (rated)" : ""}`);
   if (v2 !== undefined && (n || v2)) parts.push(`v2 ${formatFatigueUnits(v2)}`);
   const setCount = parts.length
     ? `<span class="set-count" title="${escapeHtml(setCountTitle)}">${parts.join(" · ")}</span>`
@@ -367,6 +393,10 @@ function startEdit(tr) {
   const date = tr.dataset.date;
   const exercise = tr.dataset.exercise;
   const sets = JSON.parse(tr.dataset.sets || "[]");
+  const ratingField = isCardio(exercise)
+    ? `<input type="text" inputmode="decimal" class="edit-rating" value="${escapeHtml(tr.dataset.rating)}"
+         placeholder="WFU" title="${escapeHtml(FATIGUE_RATING_HELP)}" style="max-width:5.5rem" />`
+    : "";
 
   tr.classList.add("edit-row");
   tr.innerHTML = `
@@ -374,6 +404,7 @@ function startEdit(tr) {
       <div class="edit-fields" style="display:flex; gap:0.4rem;">
         <input type="date" class="edit-date" value="${escapeHtml(date)}" title="Date" style="max-width:9.5rem" />
         <input type="text" class="edit-exercise" value="${escapeHtml(exercise)}" title="Exercise" />
+        ${ratingField}
       </div>
     </td>
     <td class="cell-sets-edit"></td>
@@ -395,11 +426,16 @@ async function saveEdit(tr, id, editor) {
   const date = tr.querySelector(".edit-date").value.trim();
   const exercise = tr.querySelector(".edit-exercise").value.trim();
   const sets = editor.values();
+  const body = { date, exercise, sets };
+  // Only sent where the box was offered, so editing a lift can't clear a
+  // rating it was never shown.
+  const rating = tr.querySelector(".edit-rating");
+  if (rating) body.fatigueRating = rating.value.trim();
 
   const res = await fetch(`/api/workouts/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ date, exercise, sets }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     alert((await res.json()).error || "Failed to save");

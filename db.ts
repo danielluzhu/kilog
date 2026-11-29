@@ -90,3 +90,10 @@ if (!dictColumns.some((c) => c.name === "fatigue_multiplier")) {
   // stored as a 0-means-unset number.
   db.exec("ALTER TABLE exercise_dictionary ADD COLUMN fatigue_multiplier REAL");
 }
+const workoutColumns = db.query("PRAGMA table_info(workouts)").all() as { name: string }[];
+if (!workoutColumns.some((c) => c.name === "fatigue_rating")) {
+  // A cardio workout's fatigue in WFU, typed in by hand. NULL means "not
+  // rated" — it's priced from its sets like anything else. 0 is a real
+  // rating, the same as for the per-exercise rate.
+  db.exec("ALTER TABLE workouts ADD COLUMN fatigue_rating REAL");
+}

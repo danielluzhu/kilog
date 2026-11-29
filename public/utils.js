@@ -793,6 +793,21 @@ function fatigueUnitsFor(sets, abbreviation, fullName) {
   return countSets(sets) * fatigueMultiplier(abbreviation, fullName);
 }
 
+// A cardio workout can carry its own fatigue, in WFU, typed in on the Log: a
+// cardio "set" is a line of free text ("5 miles 45 minutes", "Rattlesnake"),
+// so no per-set rate can tell an easy jog from a hard trail run, but whoever
+// did it can. An unrated one is priced by its sets like anything else. Only
+// cardio honours a rating — the Log only offers one there.
+function hasFatigueRating(tier, rating) {
+  return tier === "cardio" && rating !== null && rating !== undefined && rating !== "" && Number.isFinite(Number(rating));
+}
+
+// What one logged workout costs: its rating if it has one, its sets if not.
+function workoutFatigueUnits(sets, abbreviation, fullName, rating) {
+  if (hasFatigueRating(classifyFatigueTier(abbreviation, fullName), rating)) return Number(rating);
+  return fatigueUnitsFor(sets, abbreviation, fullName);
+}
+
 // One decimal, but only where it says something: "12", not "12.0".
 function formatFatigueUnits(units) {
   const rounded = Math.round(units * 10) / 10;
@@ -962,11 +977,14 @@ function priceVolumeRows(rows, { v2: withV2 = true } = {}) {
   const priced = rows.map((r) => {
     const tier = r.fatigueTier || classifyFatigueTier(r.exercise, r.exerciseName);
     const rate = fatigueMultiplier(r.exercise, r.exerciseName, tier, r.fatigueMultiplier);
-    return { ...r, tier, rate, wfu: r.setCount * rate, wfuV2: 0 };
+    const rated = hasFatigueRating(tier, r.fatigueRating);
+    return { ...r, tier, rate, rated, wfu: rated ? Number(r.fatigueRating) : r.setCount * rate, wfuV2: 0 };
   });
   if (!withV2) return { rows: priced, v2: null };
   const v2 = fatigueUnitsV2(priced);
-  priced.forEach((r, i) => (r.wfuV2 = v2.units[i]));
+  // A rating is the whole workout's cost under either scale: v2 only reads
+  // effort off loaded sets, which cardio doesn't have.
+  priced.forEach((r, i) => (r.wfuV2 = r.rated ? r.wfu : v2.units[i]));
   return { rows: priced, v2 };
 }
 
