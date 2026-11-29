@@ -19,8 +19,8 @@
 //
 //   Primary   snatch, clean & jerk — each gets a heavy day of its own, a
 //             shared medium day on Friday, and a light day from the hang
-//             (Tuesday's hang clean, Thursday's hang snatch), with a
-//             technique dose on Saturday. The heavy days also close on
+//             (Tuesday's hang clean, Thursday's hang snatch), each beside the
+//             other lift's technique drills, with both on Saturday. The heavy days also close on
 //             that lift's technique drills. Every technique session is the
 //             full drill list for its lift (SNATCH_TECHNIQUE, CLEAN_TECHNIQUE).
 //   Secondary weighted pull-up, weighted dip — one heavy day together on
@@ -116,10 +116,11 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Light hang clean · bodybuilding · core",
+      title: "Light hang clean · snatch technique · bodybuilding · core",
       slots: [
         { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
           note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
+        ...SNATCH_TECHNIQUE,
         { ex: "BB", group: "Pulls", load: "light", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
         { ex: "BB", group: "Press", load: "light", sets: 3, reps: 12,
@@ -142,10 +143,11 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Thursday",
-      title: "Light hang snatch · heavy pull-up + dip · row",
+      title: "Light hang snatch · clean technique · heavy pull-up + dip · row",
       slots: [
         { ex: "HS", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "S",
           note: "From the knee, before the pull-ups while the grip is fresh." },
+        ...CLEAN_TECHNIQUE,
         { ex: "PLU", group: "Pull-up", load: "heavy", sets: 4, reps: 3, pctLo: 0.88, pctHi: 0.93,
           note: "Dead hang to chin over the bar, no kip." },
         { ex: "D", group: "Dip", load: "heavy", sets: 4, reps: 3, pctLo: 0.88, pctHi: 0.93,
