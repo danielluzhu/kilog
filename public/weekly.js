@@ -32,9 +32,9 @@
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
 // the heavy back squat, Saturday is the medium pull-up and dip,
-// bodybuilding and the run, and Sunday is off. The Olympic pulls are the
-// high pulls on the heavy days (Monday's snatch, Wednesday's clean) — no
-// separate deadlift day.
+// bodybuilding and the run, and Sunday is off. There are no
+// pulls or deadlifts: the lifts themselves are the pulling, and Monday's
+// overhead squat works the snatch's receiving position instead.
 //
 // Tuesday and Thursday cost the legs little. Wednesday's back squat volume and
 // Friday's heavy back squat are what they carry in the back half of the
@@ -100,12 +100,12 @@ const DEFAULT_PLAN = {
   days: [
     {
       name: "Monday",
-      title: "Heavy snatch · heavy front squat · medium press · snatch technique",
+      title: "Heavy snatch · overhead squat · heavy front squat · medium press · snatch technique",
       slots: [
         { ex: "S", group: "Snatch", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9,
           note: "Two misses at the same weight ends the exercise for the day." },
-        { ex: "SRP", group: "Snatch", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "S",
-          note: "Finish the extension; this is not a shrug." },
+        { ex: "OHSQ", group: "Snatch", load: "medium", sets: 4, reps: 3, pctLo: 0.75, pctHi: 0.85,
+          note: "Off its own max, not the snatch's — it's the weaker lift. Snatch grip, full depth, a one-second pause in the bottom." },
         { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "FSQ", group: "Squat", load: "medium", sets: 4, reps: 4, pctLo: 0.75, pctHi: 0.78,
           note: "Back-off sets. If the chest drops by the fourth rep, take 5% off." },
@@ -133,9 +133,8 @@ const DEFAULT_PLAN = {
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
-        { ex: "CHP", group: "Clean & Jerk", load: "medium", sets: 3, reps: 3, pctLo: 0.95, pctHi: 1.05, ref: "CJ" },
         { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
-          note: "The week's back squat volume. If the clean & jerk ran long, cut the clean pulls first, then drop to 3×5." },
+          note: "The week's back squat volume. If the clean & jerk ran long, drop to 3×5." },
         ...CLEAN_TECHNIQUE,
       ],
     },
