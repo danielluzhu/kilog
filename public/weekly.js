@@ -26,8 +26,8 @@
 //             Thursday, and light volume on Saturday.
 //
 // Snatch and front squat are heavy Monday, with the medium strict press after
-// them, and clean & jerk Wednesday, with an easy Tuesday of technique, a light
-// press, bodybuilding and core between them. Thursday is
+// them, and clean & jerk Wednesday, with an easy Tuesday of technique,
+// bodybuilding and core between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs all three Olympic lifts at medium and finishes on
@@ -111,12 +111,10 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Technique touch · light press · bodybuilding · core",
+      title: "Technique touch · bodybuilding · core",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
-        { ex: "SP", group: "Press", load: "light", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
-          note: "Strict press, well short of failure — the jerk is tomorrow." },
         { ex: "BB", group: "Pulls", load: "light", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
         { ex: "BB", group: "Press", load: "light", sets: 3, reps: 12,
@@ -138,7 +136,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Thursday",
-      title: "Technique touch · heavy pull-up + dip · row · press volume",
+      title: "Technique touch · heavy pull-up + dip · row",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
@@ -148,8 +146,6 @@ const DEFAULT_PLAN = {
           note: "Full depth, controlled turnaround." },
         { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
           note: "After the pull-ups, so it never takes anything out of them." },
-        { ex: "SP", group: "Press", load: "light", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
-          note: "Strict press." },
       ],
     },
     {
