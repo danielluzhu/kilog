@@ -1131,4 +1131,4 @@ const server = Bun.serve({
   },
 });
 
-console.log(`kilog server running at http://localhost:${server.port}`);
+console.log(`Kilog server running at http://localhost:${server.port}`);
