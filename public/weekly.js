@@ -33,8 +33,8 @@
 // cleans, catch work and bodybuilding between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
-// with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
-// the heavy back squat, Saturday is the medium pull-up and dip,
+// with it, after the pull-ups. Friday runs both Olympic lifts at medium, the week's
+// one jerk from the rack, and the heavy back squat; Saturday is the medium pull-up and dip,
 // bodybuilding and the run, and Sunday is off. There are no
 // pulls or deadlifts: the lifts themselves are the pulling, and Monday's
 // overhead squat works the snatch's receiving position instead.
@@ -152,12 +152,14 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Friday",
-      title: "Medium Olympic lifts · heavy back squat",
+      title: "Medium Olympic lifts · jerk · heavy back squat",
       slots: [
         { ex: "S", group: "Snatch", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.82,
           note: "Speed under the bar, not another top end." },
         { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.72, pctHi: 0.8,
           note: "Both halves, every rep." },
+        { ex: "J", group: "Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
+          note: "From the rack or blocks — the week's only jerk on its own. Off the clean & jerk's max; same dip and drive every rep." },
         { ex: "SQ", group: "Squat", load: "heavy", sets: 3, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 3, pctLo: 0.78, pctHi: 0.82,
           note: "Back-off sets." },
