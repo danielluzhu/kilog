@@ -122,9 +122,9 @@ const DEFAULT_PLAN = {
       slots: [
         { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
           note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
-        { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 3, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
+        { ex: "TC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
           note: "Catch work: no dip, feet out, elbows round fast. Meet the bar, don't wait for it." },
-        { ex: "TS", group: "Snatch", load: "technique", sets: 3, reps: 2, pctLo: 0.4, pctHi: 0.55, ref: "S",
+        { ex: "TS", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.4, pctHi: 0.55, ref: "S",
           note: "Catch work: pull yourself under, lock out at the bottom." },
         { ex: "SB", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.6, pctHi: 0.75, ref: "S",
           note: "Catch work: drive under, don't press out. Land in the squat, not above it." },
