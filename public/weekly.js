@@ -719,7 +719,6 @@ function renderChips() {
   }
   $("#edit-toggle").classList.toggle("chip-active", state.editing);
   $("#edit-toggle").textContent = state.editing ? "Done customizing" : "Customize";
-  $("#week-note").textContent = weekType().note;
 }
 
 function renderStats() {
