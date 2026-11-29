@@ -30,7 +30,7 @@
 //
 // Snatch and front squat are heavy Monday, with the medium strict press after
 // them, and clean & jerk Wednesday, with an easy Tuesday of light hang
-// cleans, bodybuilding and core between them. Thursday is
+// cleans, catch work and bodybuilding between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
@@ -81,20 +81,6 @@ const CLEAN_TECHNIQUE = [
     note: "One clean, stand, then two front squats." },
 ];
 
-// Core work is a menu too: three to five of these, two or three sets each,
-// marked by how hard the movement is rather than by a percentage.
-const CORE_WORK = [
-  { ex: "DeadBug", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "8/side",
-    note: "Low back pinned to the floor the whole time." },
-  { ex: "SidePlank", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "30–45 s/side" },
-  { ex: "HollowHold", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "20–30 s",
-    note: "The position the jerk and the snatch receive in." },
-  { ex: "LL", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 10,
-    note: "Hanging, legs straight, no swing." },
-  { ex: "AbWheel", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 8,
-    note: "Only as far out as the back stays flat." },
-];
-
 const DEFAULT_PLAN = {
   version: 1,
   days: [
@@ -116,7 +102,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Light hang clean · catch work · bodybuilding · core",
+      title: "Light hang clean · catch work · bodybuilding",
       slots: [
         { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
           note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
@@ -132,7 +118,6 @@ const DEFAULT_PLAN = {
           note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
         { ex: "BB", group: "Press", load: "light", sets: 3, reps: 12,
           note: "Pressing bodybuilding — side raises, triceps. Nothing to failure." },
-        ...CORE_WORK,
       ],
     },
     {
@@ -187,7 +172,6 @@ const DEFAULT_PLAN = {
         { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8,
           note: "Weighted, two reps short of failure." },
         { ex: "D", group: "Dip", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8 },
-        { ex: "BE", group: "Accessory", load: "light", sets: 3, reps: 10, note: "Unloaded." },
         { ex: "BB", group: "Pulls", load: "medium", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rows, rear delts, whatever's free." },
         { ex: "BB", group: "Press", load: "medium", sets: 3, reps: 12,
