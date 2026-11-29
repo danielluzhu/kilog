@@ -294,6 +294,11 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
    Save button. Everything here is scoped to that card so the reading cards
    on the other pages keep their more generous spacing. */
 .card-entry { padding-top: 1.05rem; padding-bottom: 1.15rem; }
+/* The form is an exercise box and a column of set rows — about 36rem of
+   content. Stretched to the page's reading width, the card was mostly empty
+   with Save stranded at its far edge; held to its form, Save sits under the
+   sets it saves. A phone is narrower than this anyway. */
+.card-entry { max-width: 40rem; }
 .card-entry h2 { margin-bottom: 0.5rem; }
 /* The rest timer rides on the heading's line rather than taking one of its
    own -- it is read at a glance between sets, not studied. */
