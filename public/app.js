@@ -411,7 +411,12 @@ async function saveEdit(tr, id, editor) {
 }
 
 async function refreshLog() {
-  const { days, totalDays, totalWorkouts } = await fetchLog(true);
+  await showLog(fetchLog(true));
+}
+
+// Draws the first page of the log from a fetch already under way.
+async function showLog(firstPage) {
+  const { days, totalDays, totalWorkouts } = await firstPage;
   renderDays(days, false);
   dayOffset = days.length;
   $("#count").textContent = `${totalWorkouts} entries across ${totalDays} days`;
@@ -437,6 +442,9 @@ $("#search").addEventListener("input", (e) => {
 // The log is drawn only once the dictionary is in: an exercise's tier, rate
 // and movement pattern can be set by hand there, and drawing first showed the
 // name-derived guess on whichever loads won the race — so a lift's pill could
-// read Technique on one load and Complex on the next.
-Promise.allSettled([loadDictionaryOptions(), loadFatigueRates()]).then(refreshLog);
+// read Technique on one load and Complex on the next. The workouts are asked
+// for alongside it rather than after, though: only drawing them needs the
+// dictionary, and waiting to ask cost a whole round trip on every load.
+const firstPage = fetchLog(true);
+Promise.allSettled([loadDictionaryOptions(), loadFatigueRates()]).then(() => showLog(firstPage));
 mountFatigueV2Toggle($("#v2-toggle"), refreshLog);
