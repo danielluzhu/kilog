@@ -1049,7 +1049,7 @@ function renderGrid() {
   const rows = new Map();
 
   const rowFor = (focus) => {
-    if (!rows.has(focus)) rows.set(focus, { focus, cells: days.map(() => []), wfu: 0, sets: 0, reps: 0 });
+    if (!rows.has(focus)) rows.set(focus, { focus, cells: days.map(() => []), wfu: 0, wfuV2: 0, sets: 0, reps: 0 });
     return rows.get(focus);
   };
 
@@ -1062,6 +1062,7 @@ function renderGrid() {
       if (GRID_HIDDEN_FOCUSES.has(focus)) continue;
       const row = rowFor(GRID_ROW_BY_EXERCISE[slot.ex] || gridRowFor(focus));
       row.wfu += slotFatigue(slot, day);
+      row.wfuV2 += slotFatigueV2(slot, day);
       row.sets += countedSets(slot, day);
       row.reps += slotReps(slot);
       // A menu is marked once for the day, as what it serves — a yellow S or
@@ -1112,6 +1113,7 @@ function renderGrid() {
       .join("")}
     <th class="plan-grid-sets">Sets</th>
     <th class="plan-grid-sets" title="working reps — not technique drills or core">Reps</th>
+    <th class="plan-grid-sets" title="weighted fatigue units — ${WFU_EXPLAINER_SHORT}">WFU</th>
   </tr>`;
 
   table.querySelector("tbody").innerHTML = ordered
@@ -1148,16 +1150,19 @@ function renderGrid() {
           .join("")}
         <td class="plan-grid-sets">${Math.round(row.sets) || "—"}</td>
         <td class="plan-grid-sets">${Math.round(row.reps) || "—"}</td>
+        ${wfuCell(row.wfu, row.wfuV2)}
       </tr>`
     )
     .join("");
 
   // Projected sets for the week type picked above: per movement in the Sets
   // column, per day along the bottom, the week's total in the corner. Reps
-  // are working reps only (slotReps), so menus and timed holds show a dash.
+  // are working reps only (slotReps), so menus and timed holds show a dash;
+  // WFU is each movement's share of the week's fatigue units.
   let tfoot = table.querySelector("tfoot");
   if (!tfoot) tfoot = table.appendChild(document.createElement("tfoot"));
   const daySets = days.map((d) => (d.rest ? 0 : dayTotals(d).sets));
+  const weekWfu = weekTotals();
   tfoot.innerHTML = `<tr>
     <td class="plan-grid-focus">Sets</td>
     ${daySets.map((n) => `<td class="plan-grid-cell plan-grid-sets">${n || ""}</td>`).join("")}
@@ -1165,9 +1170,17 @@ function renderGrid() {
     <td class="plan-grid-sets plan-grid-total" title="working reps this week">${Math.round(
       days.reduce((n, d) => n + (d.rest ? 0 : dayTotals(d).reps), 0)
     )}</td>
+    ${wfuCell(weekWfu.wfu, weekWfu.wfuV2, " plan-grid-total")}
   </tr>`;
 
   showGridDetail(null);
+}
+
+// A WFU cell in the grid: v1 to one decimal, the same figure the day cards
+// and the stats lead with, and v2 in the tooltip when it's switched on.
+function wfuCell(wfu, wfuV2, extraClass = "") {
+  const title = state.fatigueV2 ? ` title="v2: ${round1(wfuV2)}"` : "";
+  return `<td class="plan-grid-sets${extraClass}"${title}>${wfu ? round1(wfu) : "—"}</td>`;
 }
 
 // On a phone the marks are dots, so tapping a cell spells out what's in it
