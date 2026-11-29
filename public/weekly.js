@@ -34,7 +34,7 @@
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium, the week's
-// one jerk from the rack, and the heavy back squat; Saturday is the medium pull-up and dip,
+// one jerk from the rack, the heavy back squat and core; Saturday is the medium pull-up and dip,
 // bodybuilding and the run, and Sunday is off. There are no
 // pulls or deadlifts: the lifts themselves are the pulling, and Monday's
 // overhead squat works the snatch's receiving position instead.
@@ -79,6 +79,24 @@ const CLEAN_TECHNIQUE = [
     note: "Fast elbows, meet the bar in the rack. From the knee (hang clean) on alternate sessions." },
   { ex: "C+FSQ", group: "Clean & Jerk", load: "technique", sets: 2, reps: "1+2", pctLo: 0.55, pctHi: 0.65, ref: "CJ",
     note: "One clean, stand, then two front squats." },
+];
+
+// Core work is a menu too: three to five of these, two or three sets each,
+// marked by how hard the movement is rather than by a percentage. Friday
+// carries it, after the squats — Saturday's light legs and Sunday off give
+// the trunk two days before Monday's snatch and front squat.
+const CORE_WORK = [
+  { ex: "BE", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "10–12",
+    note: "Unloaded, or hug a light plate. Squeeze the glutes at the top; don't hyperextend." },
+  { ex: "DeadBug", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "8/side",
+    note: "Low back pinned to the floor the whole time." },
+  { ex: "HollowHold", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "20–30 s",
+    note: "The position the jerk and the snatch receive in." },
+  { ex: "SidePlank", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "30–45 s/side" },
+  { ex: "AbWheel", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 8,
+    note: "Only as far out as the back stays flat." },
+  { ex: "LL", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 10,
+    note: "Hanging, legs straight, no swing." },
 ];
 
 const DEFAULT_PLAN = {
@@ -152,7 +170,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Friday",
-      title: "Medium Olympic lifts · jerk · heavy back squat",
+      title: "Medium Olympic lifts · jerk · heavy back squat · core",
       slots: [
         { ex: "S", group: "Snatch", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.82,
           note: "Speed under the bar, not another top end." },
@@ -163,6 +181,7 @@ const DEFAULT_PLAN = {
         { ex: "SQ", group: "Squat", load: "heavy", sets: 3, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 3, pctLo: 0.78, pctHi: 0.82,
           note: "Back-off sets." },
+        ...CORE_WORK,
       ],
     },
     {
