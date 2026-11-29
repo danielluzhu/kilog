@@ -315,15 +315,17 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 #add-form .row { margin-bottom: 0.55rem; }
 #add-form label { margin-bottom: 0.25rem; }
 #add-form input[type="text"], #add-form input[type="date"] { padding: 0.45rem 0.65rem; }
-/* On a wide screen the two fields each stretched to half the card, and the
-   exercise box (and the suggestion list that opens at its width) ran far
-   wider than a name ever is. Both are sized to what they hold; the phone
-   layout below keeps its own split. */
-@media (min-width: 641px) {
-  #add-form .row > div { flex: 0 0 auto; }
-  #add-form .row > div:first-child { width: 10.5rem; }
-  #add-form .row > div:last-child { width: 16rem; }
-}
+/* The exercise and its sets share one line: a fixed-width name box (an
+   abbreviation, so it never needs the card's width, nor does the suggestion
+   list that opens at its width) and the set rows taking the rest. Both
+   columns hang from the top, so the name stays level with the first set as
+   rows are added under it; where there isn't room for both, the sets wrap
+   beneath. */
+#add-form .entry-row { align-items: flex-start; }
+#add-form .entry-row > div { justify-content: flex-start; }
+#add-form .entry-row .exercise-field { flex: 0 0 10.5rem; min-width: 0; }
+#add-form .entry-row .sets-field { flex: 1 1 14rem; min-width: 0; max-width: 24rem; }
+#add-form .sets-field #sets-list { margin-bottom: 0; }
 /* Reserving a line for a message the form isn't showing cost more height
    than the message ever does; it takes its space when it has something to
    say and the button moves down a line. */
@@ -1478,21 +1480,12 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   .plan-day-head { padding-right: 1.25rem; }
 
   /* On a phone the entry form's labels were costing more height than the
-     fields they label, and the date and the exercise each took a line of
-     their own. Letting them shrink below their content width puts them back
-     on one line; the rest is trimming the chrome around the inputs. */
+     fields they label; the rest is trimming the chrome around the inputs.
+     The exercise box narrows to fit an abbreviation so its sets still fit
+     beside it on the same line. */
   #add-form .row { gap: 0.5rem; margin-bottom: 0.6rem; }
-  /* The date is a fixed-width value and the exercise is a name being typed
-     into, so they don't split the row evenly. The date column is as wide as
-     the date field itself, not a set width: the phone's own date control
-     (and the 16px text iOS needs to stay unzoomed, below) decides that, and
-     a column narrower than the field let it run under the exercise box. The
-     exercise is an abbreviation, so it gets a fixed width that fits one
-     rather than the rest of the row. Where there isn't room for both they
-     stack instead of overlapping. */
-  #add-form .row > div { min-width: 0; }
-  #add-form .row > div:first-child { flex: 0 0 auto; }
-  #add-form .row > div:last-child { flex: 0 0 7.5rem; width: auto; }
+  #add-form .entry-row .exercise-field { flex-basis: 6.5rem; }
+  #add-form .entry-row .sets-field { flex-basis: 11rem; }
   #add-form input[type="date"] { width: auto; }
   /* The date's own text and picker button are what set its floor, so they
      come down with it — the box is a value being read, not typed into. */

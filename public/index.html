@@ -44,16 +44,17 @@
       <div id="location-bar" class="location-bar"></div>
     </div>
     <form id="add-form">
-      <div class="row">
-        <div>
+      <div class="row entry-row">
+        <div class="exercise-field">
           <label for="exercise">Exercise</label>
           <input type="text" id="exercise" list="exercise-options" placeholder="e.g. FSQ" required />
           <datalist id="exercise-options"></datalist>
         </div>
+        <div class="sets-field">
+          <label>Sets</label>
+          <div id="sets-list"></div>
+        </div>
       </div>
-
-      <label>Sets</label>
-      <div id="sets-list"></div>
 
       <div id="rating-field" class="rating-field" hidden>
         <label for="fatigue-rating">Fatigue (WFU)</label>
