@@ -1049,7 +1049,7 @@ function renderGrid() {
   const rows = new Map();
 
   const rowFor = (focus) => {
-    if (!rows.has(focus)) rows.set(focus, { focus, cells: days.map(() => []), wfu: 0, sets: 0 });
+    if (!rows.has(focus)) rows.set(focus, { focus, cells: days.map(() => []), wfu: 0, sets: 0, reps: 0 });
     return rows.get(focus);
   };
 
@@ -1063,6 +1063,7 @@ function renderGrid() {
       const row = rowFor(GRID_ROW_BY_EXERCISE[slot.ex] || gridRowFor(focus));
       row.wfu += slotFatigue(slot, day);
       row.sets += countedSets(slot, day);
+      row.reps += slotReps(slot);
       // A menu is marked once for the day, as what it serves — a yellow S or
       // CJ for technique, "Core" for core work — rather than option by
       // option: the grid says where the work lands, the day card what it is.
@@ -1110,6 +1111,7 @@ function renderGrid() {
       })
       .join("")}
     <th class="plan-grid-sets">Sets</th>
+    <th class="plan-grid-sets" title="working reps — not technique drills or core">Reps</th>
   </tr>`;
 
   table.querySelector("tbody").innerHTML = ordered
@@ -1145,12 +1147,14 @@ function renderGrid() {
           )
           .join("")}
         <td class="plan-grid-sets">${Math.round(row.sets) || "—"}</td>
+        <td class="plan-grid-sets">${Math.round(row.reps) || "—"}</td>
       </tr>`
     )
     .join("");
 
-  // Projected sets for the week type picked above: per movement in the last
-  // column, per day along the bottom, the week's total in the corner.
+  // Projected sets for the week type picked above: per movement in the Sets
+  // column, per day along the bottom, the week's total in the corner. Reps
+  // are working reps only (slotReps), so menus and timed holds show a dash.
   let tfoot = table.querySelector("tfoot");
   if (!tfoot) tfoot = table.appendChild(document.createElement("tfoot"));
   const daySets = days.map((d) => (d.rest ? 0 : dayTotals(d).sets));
@@ -1158,6 +1162,9 @@ function renderGrid() {
     <td class="plan-grid-focus">Sets</td>
     ${daySets.map((n) => `<td class="plan-grid-cell plan-grid-sets">${n || ""}</td>`).join("")}
     <td class="plan-grid-sets plan-grid-total">${daySets.reduce((a, b) => a + b, 0)}</td>
+    <td class="plan-grid-sets plan-grid-total" title="working reps this week">${Math.round(
+      days.reduce((n, d) => n + (d.rest ? 0 : dayTotals(d).reps), 0)
+    )}</td>
   </tr>`;
 
   showGridDetail(null);
