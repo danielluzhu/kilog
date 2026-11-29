@@ -60,19 +60,20 @@ function renderLocationBar() {
   if (editingLocation) return;
   const loc = getLocation();
   const device = deviceTimeZone();
-  // The time zone is in the tooltip: it's set with the place and rarely
+  // The place itself is what's tapped to change it, like the date beside
+  // it. The time zone is in the tooltip: it's set with the place and rarely
   // looked at, so it doesn't get a share of the line.
   const here = loc
-    ? `<span title="${escapeHtml(timeZoneLabel(loc.timeZone))} time">at <strong>${escapeHtml(loc.name)}</strong></span>`
-    : `<span class="muted">no location</span>`;
+    ? `<span>at <button type="button" class="place-chip location-change"
+         title="${escapeHtml(timeZoneLabel(loc.timeZone))} time. Tap to change.">${escapeHtml(loc.name)}</button></span>`
+    : `<button type="button" class="link-button location-change">Set location</button>`;
   const moved =
     device && device !== appTimeZone() && !locationHintDismissed(device)
       ? `<div class="location-hint">This device is on ${escapeHtml(timeZoneLabel(device))} time.
            <button type="button" class="link-button location-move">move there</button>
            <button type="button" class="link-button location-stay">stay</button></div>`
       : "";
-  bar.innerHTML = `<div class="location-line">${here}
-      <button type="button" class="link-button location-change">${loc ? "change" : "set"}</button></div>${moved}`;
+  bar.innerHTML = `<div class="location-line">${here}</div>${moved}`;
   bar.querySelector(".location-change").onclick = () => editLocation(loc?.timeZone ?? device ?? appTimeZone());
   bar.querySelector(".location-move")?.addEventListener("click", () => editLocation(device, true));
   bar.querySelector(".location-stay")?.addEventListener("click", () => {
