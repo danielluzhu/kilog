@@ -31,12 +31,14 @@
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
-// the heavy back squat, Saturday is the two Olympic pulls, the medium
-// pull-up and dip and the run, and Sunday is off.
+// the heavy back squat, Saturday is the medium pull-up and dip,
+// bodybuilding and the run, and Sunday is off. The Olympic pulls are the
+// high pulls on the heavy days (Monday's snatch, Wednesday's clean) — no
+// separate deadlift day.
 //
-// Tuesday and Thursday cost the legs little. Wednesday's back squat volume,
-// Friday's heavy back squat and Saturday's pulls and run are what they carry in the
-// back half of the week, with the rest day straight after the pulls.
+// Tuesday and Thursday cost the legs little. Wednesday's back squat volume and
+// Friday's heavy back squat are what they carry in the back half of the
+// week, with only an easy run on Saturday before the rest day.
 //
 // The squat is the one movement carrying two heavy days (Monday's front
 // squat, Friday's back squat), each a top set and back-off sets, with the
@@ -166,12 +168,10 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Saturday",
-      title: "Olympic technique · Olympic pulls · medium pull-up + dip · bodybuilding · run",
+      title: "Olympic technique · medium pull-up + dip · bodybuilding · run",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
-        { ex: "SDL", group: "Pulls", load: "medium", sets: 4, reps: 3, pctLo: 0.8, pctHi: 0.88 },
-        { ex: "CDL", group: "Pulls", load: "medium", sets: 3, reps: 3, pctLo: 0.8, pctHi: 0.88 },
         { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8,
           note: "Weighted, two reps short of failure." },
         { ex: "D", group: "Dip", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8 },
