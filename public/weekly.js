@@ -139,7 +139,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Wednesday",
-      title: "Heavy clean & jerk · clean doubles · back squat volume · clean technique",
+      title: "Heavy clean & jerk · clean doubles · back squat volume · clean technique · hamstrings",
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
@@ -148,6 +148,8 @@ const DEFAULT_PLAN = {
         { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
           note: "The week's back squat volume. If the clean & jerk ran long, drop to 3×5." },
         ...CLEAN_TECHNIQUE,
+        { ex: "SLC", group: "Accessory", load: "light", sets: 3, reps: 10,
+          note: "Hamstrings — the week has no deadlift or pull. Two reps short of failure; a lying or Nordic curl does the same job." },
       ],
     },
     {
