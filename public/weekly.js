@@ -759,27 +759,6 @@ function renderStats() {
       </div>`
     )
     .join("");
-
-  const note = $("#week-stats-note");
-  note.title = WFU_EXPLAINER;
-  if (state.actualWfuPerWeek === null) {
-    note.textContent = "";
-    return;
-  }
-  const planned = weekTotals().wfu;
-  const ratio = planned / state.actualWfuPerWeek;
-  let verdict;
-  if (ratio > 1.25) {
-    verdict =
-      `${Math.round((ratio - 1) * 100)}% above your recent average — run it as Medium or Light first, ` +
-      `or cut accessory sets.`;
-  } else if (ratio < 0.75) {
-    verdict =
-      `${Math.round((1 - ratio) * 100)}% below your recent average — fine for a Light or Deload week.`;
-  } else {
-    verdict = `Within ${Math.round(Math.abs(ratio - 1) * 100)}% of your recent average — a load you already absorb.`;
-  }
-  note.textContent = verdict;
 }
 
 function loadBadge(load) {
