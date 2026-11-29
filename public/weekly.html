@@ -42,20 +42,11 @@
       <button type="button" class="chip week-btn" data-week="light">Light</button>
       <button type="button" class="chip week-btn" data-week="deload">Deload</button>
     </div>
-    <div class="range-bar">
+    <div class="range-bar" style="margin-bottom:0;">
       <span class="range-bar-label">Maxes from</span>
       <button type="button" class="chip basis-btn" data-basis="recent">Last 120 days</button>
       <button type="button" class="chip basis-btn" data-basis="all">All time</button>
     </div>
-    <div class="range-bar" style="margin-bottom:0;">
-      <span class="range-bar-label">Plan</span>
-      <button type="button" class="chip" id="edit-toggle">Customize</button>
-      <button type="button" class="chip" id="plan-export">Copy as JSON</button>
-      <button type="button" class="chip" id="plan-import">Paste JSON</button>
-      <button type="button" class="chip" id="plan-reset">Reset to default</button>
-      <span class="muted" id="plan-dirty" style="font-size:0.8rem;"></span>
-    </div>
-    <div class="status" id="plan-status"></div>
   </section>
 
   <section class="card routine-stats">
@@ -210,10 +201,19 @@
       <em>front squat</em> — so the accessory follows the lift it serves. Bodyweight movements are
       prescribed as added weight (<code>+41 kg</code>), matching how they're logged.
     </p>
-    <p class="muted" style="margin-bottom:0">
+    <p class="muted">
       To change the default that <strong>Reset</strong> restores, edit <code>DEFAULT_PLAN</code> at
       the top of <code>public/weekly.js</code>.
     </p>
+    <div class="range-bar routine-plan-row" style="margin:0.9rem 0 0;">
+      <span class="range-bar-label">Plan</span>
+      <button type="button" class="chip" id="edit-toggle">Customize</button>
+      <button type="button" class="chip" id="plan-export">Copy as JSON</button>
+      <button type="button" class="chip" id="plan-import">Paste JSON</button>
+      <button type="button" class="chip" id="plan-reset">Reset to default</button>
+      <span class="muted" id="plan-dirty" style="font-size:0.8rem;"></span>
+    </div>
+    <div class="status" id="plan-status"></div>
   </details>
 </main>
 
