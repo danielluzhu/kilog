@@ -23,7 +23,7 @@
 //             that lift's technique drills. Every technique session is the
 //             full drill list for its lift (SNATCH_TECHNIQUE, CLEAN_TECHNIQUE).
 //   Secondary weighted pull-up, weighted dip — one heavy day together on
-//             Thursday, and light volume on Saturday.
+//             Thursday, and a medium day on Saturday.
 //
 // Snatch and front squat are heavy Monday, with the medium strict press after
 // them, and clean & jerk Wednesday, with an easy Tuesday of technique,
@@ -31,8 +31,8 @@
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
 // with it, after the pull-ups. Friday runs both Olympic lifts at medium and finishes on
-// the heavy back squat, Saturday is the two Olympic pulls, the bodyweight
-// volume and the run, and Sunday is off.
+// the heavy back squat, Saturday is the two Olympic pulls, the medium
+// pull-up and dip and the run, and Sunday is off.
 //
 // Tuesday and Thursday cost the legs little. Wednesday's pause front squat,
 // Friday's back squat and Saturday's pulls and run are what they carry in the
@@ -162,15 +162,15 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Saturday",
-      title: "Olympic technique · Olympic pulls · bodyweight volume · bodybuilding · run",
+      title: "Olympic technique · Olympic pulls · medium pull-up + dip · bodybuilding · run",
       slots: [
         ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
         { ex: "SDL", group: "Pulls", load: "medium", sets: 4, reps: 3, pctLo: 0.8, pctHi: 0.88 },
         { ex: "CDL", group: "Pulls", load: "medium", sets: 3, reps: 3, pctLo: 0.8, pctHi: 0.88 },
-        { ex: "NPLU", group: "Pull-up", load: "light", sets: 3, reps: 10,
-          note: "Neutral grip, bodyweight, two reps short of failure." },
-        { ex: "D", group: "Dip", load: "light", sets: 3, reps: 10, pctLo: 0.55, pctHi: 0.62 },
+        { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8,
+          note: "Weighted, two reps short of failure." },
+        { ex: "D", group: "Dip", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8 },
         { ex: "BE", group: "Accessory", load: "light", sets: 3, reps: 10, note: "Unloaded." },
         { ex: "BB", group: "Pulls", load: "medium", sets: 3, reps: 12,
           note: "Pulling bodybuilding — curls, rows, rear delts, whatever's free." },
