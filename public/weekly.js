@@ -17,33 +17,46 @@
 //
 // Five training days and two rest days (Thursday and Sunday):
 //
-//   Monday     heavy snatch — three doubles, two singles, then three back-off
-//              doubles — and the heavy back squat, two doubles and back-off
-//              sets of three to five.
-//   Tuesday    upper body: pull-ups, dips and chest-supported rows, then carries and the
-//              Pallof press. No legs, no bar overhead.
-//   Wednesday  heavy clean & jerk — two doubles, three singles, then three
-//              back-off doubles — and one
-//              of two squat options: a pause front squat, or speed work (a
-//              fast squat and box jumps), then leg curls.
+//   Monday     heavy snatch — three doubles, two singles, then two or three
+//              back-off doubles — and the heavy back squat, two doubles and
+//              back-off sets of three to five.
+//   Tuesday    no heavy legs and no heavy bar overhead: the press in squat and
+//              paused overhead squat as technique, then heavy pull-ups, medium
+//              dips, chest-supported rows, carries and the Pallof press.
+//   Wednesday  heavy clean & jerk — two doubles, three singles, then two or
+//              three back-off doubles — and one of two squat options: a pause
+//              front squat, or speed work (a fast squat and box jumps). Then
+//              leg curls.
 //   Thursday   rest: stretching.
-//   Friday     heavy snatch again, as Monday — three doubles, two singles,
-//              then three back-off doubles — and the heavy front squat, two
-//              doubles and back-off sets of four, then carries and the
-//              Pallof press.
-//   Saturday   clean & jerk variations (pick one, five sets), dips and
-//              pull-ups, both at medium, then leg curls.
+//   Friday     heavy snatch again, as Monday, and the heavy front squat, two
+//              doubles and back-off sets of four. Then carries and the Pallof
+//              press.
+//   Saturday   clean & jerk variations (pick one, five sets), then dips and
+//              pull-ups, both at medium, and leg curls.
 //   Sunday     rest: stretching.
 //
-// Every training day opens on technique drills: the snatch's on snatch days,
-// the clean's on clean & jerk days, and both on Tuesday, whose drills are the
-// only bar work of the day. Monday's always include the drop snatch and the
-// snatch balance, paused in the catch; Tuesday's the press in squat and the
-// overhead squat, paused in the bottom; Wednesday's the tall clean and the
-// tall jerk; Friday's the hip snatch; Saturday's the pause dip jerk and
-// jerk recoveries. Light drills first warm up the positions the
-// heavy work needs, and on Tuesday they come before the pulling tires the
-// grip and the back.
+// Every training day opens on technique drills, picked from a menu: the
+// snatch's on snatch days, the clean's on clean & jerk days, both on Tuesday.
+// Each day has priority drills, always done and shown in bold, each aimed at
+// a weakness: Monday the drop snatch and the snatch balance; Tuesday the
+// press in squat and the paused overhead squat; Wednesday the tall clean and
+// the tall jerk; Friday the hip snatch; Saturday the pause dip jerk and jerk
+// recoveries. Every catch in a drill is paused (MENUS.technique's note).
+// Light drills first warm up the positions the heavy work needs, and on
+// Tuesday they come before the pulling tires the grip and the back.
+//
+// The snatch goes heavy twice, Monday and Friday, the same session both days,
+// with three days between them either way round the weekend. The clean &
+// jerk goes heavy on Wednesday and comes back as a variation on Saturday.
+//
+// Each heavy lift session ends on back-off doubles at 75-80%, two or three
+// sets. The singles test the lift; the doubles add the reps that build it.
+// They're always done after missed singles, and can be cut to one or skipped
+// when the singles went clean and the lifter is spent.
+//
+// The squat has three days: a heavy back squat Monday, a light-to-medium
+// pause or speed day Wednesday, and a heavy front squat Friday. Thursday's
+// rest is what lets Friday go heavy two days after Wednesday's cleans.
 //
 // The pull-up and dip go heavy on Tuesday, the day after the snatch and the
 // day before the clean & jerk — a set of dips the day before a heavy jerk is
@@ -51,16 +64,11 @@
 // medium pull-ups and dips come after the clean & jerk variations, so tired
 // triceps never meet that day's jerks.
 //
-// The snatch goes heavy twice, Monday and Friday, the same session both days,
-// with three days between them either way round the weekend.
-//
-// Every heavy lift session ends on three back-off doubles at 75-80%. The
-// singles test the lift; the doubles are where the reps that build it come
-// from — without them a heavy day is only seven or eight reps above 75%.
-//
-// The squat has three days: a heavy back squat Monday, a light-to-medium
-// pause or speed day Wednesday, and a heavy front squat Friday. Thursday's
-// rest is what lets Friday go heavy two days after Wednesday's cleans.
+// The accessories cover what the lifts don't: leg curls (knee flexion,
+// which nothing else trains) on Wednesday and Saturday; a single-arm carry
+// and the Pallof press for trunk and overhead stability on Tuesday and
+// Friday. No pulls or deadlifts beyond the lifts themselves, and no pressing
+// beyond the jerk.
 //
 // Every slot's `group` is what the week grid and the day strips are built
 // from — two slots sharing a group are two exposures of the same movement.
@@ -79,7 +87,7 @@ const SNATCH_TECHNIQUE = [
   { ex: "SB", group: "Snatch", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "S",
     note: "Drive under, don't press out." },
   { ex: "OHSQ", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.55, pctHi: 0.7, ref: "S",
-    note: "Pause three seconds in the bottom on alternate sessions." },
+    note: "Three-second pause in the bottom." },
 ];
 // Monday's drills lead with the drop snatch and the snatch balance, both
 // paused in the catch: those two are always done, and any third drill comes
@@ -194,7 +202,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Tuesday",
-      title: "Technique · heavy pull-up · dip · row",
+      title: "Technique · heavy pull-up · dip · row · carry · Pallof",
       slots: [
         ...TUESDAY_SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
@@ -209,7 +217,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Wednesday",
-      title: "Clean technique · heavy clean & jerk · pause front squat or speed",
+      title: "Clean technique · heavy clean & jerk · pause front squat or speed · leg curl",
       slots: [
         ...WEDNESDAY_CLEAN_TECHNIQUE,
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 2, reps: 2, pctLo: 0.78, pctHi: 0.85,
@@ -226,14 +234,14 @@ const DEFAULT_PLAN = {
     {
       name: "Thursday",
       rest: true,
-      title: "Rest",
+      title: "Rest · stretch",
       note: REST_DAY_NOTE,
       stretch: true,
       slots: [],
     },
     {
       name: "Friday",
-      title: "Snatch technique · heavy snatch · heavy front squat",
+      title: "Snatch technique · heavy snatch · heavy front squat · carry · Pallof",
       slots: [
         ...FRIDAY_SNATCH_TECHNIQUE,
         { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
@@ -250,7 +258,7 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Saturday",
-      title: "Clean technique · clean & jerk variation · dip · pull-up",
+      title: "Clean technique · clean & jerk variation · dip · pull-up · leg curl",
       slots: [
         ...SATURDAY_CLEAN_TECHNIQUE,
         ...CLEAN_VARIATIONS,
@@ -265,7 +273,7 @@ const DEFAULT_PLAN = {
     {
       name: "Sunday",
       rest: true,
-      title: "Rest",
+      title: "Rest · stretch",
       note: REST_DAY_NOTE,
       stretch: true,
       slots: [],
