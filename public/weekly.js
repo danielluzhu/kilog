@@ -29,10 +29,10 @@
 //   Thursday   rest: stretching.
 //   Friday     heavy snatch again, as Monday — three doubles, two singles,
 //              then three back-off doubles — and the heavy front squat, two
-//              doubles and back-off sets of four.
+//              doubles and back-off sets of four, then carries and the
+//              Pallof press.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
-//              pull-ups, both at medium, then the Romanian deadlift, carries
-//              and the Pallof press.
+//              pull-ups, both at medium, then the Romanian deadlift.
 //   Sunday     rest: stretching.
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
@@ -152,7 +152,7 @@ const SATURDAY_CLEAN_TECHNIQUE = [
     note: "Priority on Saturday — always do this one. Bar locked out in the split, hold two seconds; front foot back first, then the back foot up." },
   ...CLEAN_TECHNIQUE,
 ];
-// Stability work that ends Tuesday and Saturday: a carry overhead, a carry
+// Stability work that ends Tuesday and Friday: a carry overhead, a carry
 // in the rack, both one side at a time, and the Pallof press. Kettlebell or
 // dumbbell weights, so no percentages — heavy enough that holding the
 // position is the hard part, not the walk.
@@ -247,6 +247,7 @@ const DEFAULT_PLAN = {
         { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.8,
           note: "Back-off sets: two or three. Stop at two if the chest starts to drop." },
+        ...STABILITY,
       ],
     },
     {
@@ -261,7 +262,6 @@ const DEFAULT_PLAN = {
           note: "Weighted, two reps short of failure." },
         { ex: "RDL", group: "Accessory", load: "medium", sets: 3, reps: "6–8", pctLo: 0.6, pctHi: 0.7,
           note: "After the pull-ups. Soft knees, bar down the thighs to mid-shin; hamstrings, not the low back." },
-        ...STABILITY,
       ],
     },
     {
