@@ -432,15 +432,17 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
    buildSetsEditor) as items of that line, in the order x1 x2 + ✕, and the
    set box gives up whatever width they need. */
 .sets-editor-root.inline-add .sets-editor-buttons { display: contents; }
-.sets-editor-root.inline-add .set-value { flex: 1 1 auto; min-width: 3.5rem; width: auto; }
+.sets-editor-root.inline-add .set-value { flex: 1 1 0; min-width: 3.5rem; width: 0; }
 .sets-editor-root.inline-add .rep-set-row { order: 1; }
 .sets-editor-root.inline-add .add-set-row { order: 2; }
-.sets-editor-root.inline-add .remove-set { order: 3; }
+.sets-editor-root.inline-add .repeat-set-row { order: 3; }
+.sets-editor-root.inline-add .remove-set { order: 4; }
 /* One set needs no "#1". */
 .sets-editor-root.inline-add .set-input-row:only-child .set-row-num { display: none; }
 /* They and each row's ✕ are the same square, on every screen size. */
 .sets-editor-root.inline-add .rep-set-row,
 .sets-editor-root.inline-add .add-set-row,
+.sets-editor-root.inline-add .repeat-set-row,
 .sets-editor-root.inline-add .remove-set {
   flex-shrink: 0;
   width: 2.25rem;
@@ -1538,8 +1540,10 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   #add-form .entry-row .sets-field { flex: 1 1 0; max-width: none; }
   .sets-editor-root.inline-add .rep-set-row,
   .sets-editor-root.inline-add .add-set-row,
+  .sets-editor-root.inline-add .repeat-set-row,
   .sets-editor-root.inline-add .remove-set { width: 2rem; }
-  #add-form input[type="text"].set-value { padding-left: 0.4rem; padding-right: 0.4rem; }
+  #add-form input[type="text"].set-value,
+  .sets-editor-root.inline-add input[type="text"].set-value { padding-left: 0.4rem; padding-right: 0.4rem; }
   #add-form input[type="date"] { width: auto; }
   /* The date's own text and picker button are what set its floor, so they
      come down with it — the box is a value being read, not typed into. */

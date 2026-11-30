@@ -1769,10 +1769,14 @@ function isLandmineExercise(abbreviation, fullName) {
 // Lapse table, the day panel) needs to be able to add sets too, not just the
 // log-a-workout form.
 //
-// `inline` puts the buttons on the last set's own line, before its ✕, rather
-// than on a line of their own under the rows — for the log form, where the
-// whole entry has to fit one line of a phone.
-function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = false, inline = false, placeholder = "e.g. 100x5" } = {}) {
+// `inline` is the compact form, for wherever sets are typed on a phone (the
+// log form, and editing a logged day): the buttons shrink to squares — "+",
+// "x1", "x2", "↻" — and ride on the last set's own line before its ✕, rather
+// than taking a line of their own under the rows.
+function buildSetsEditor(
+  values = [],
+  { startingLoadKind = null, repeatButton = false, inline = false, placeholder = inline ? "100x5" : "e.g. 100x5" } = {}
+) {
   const root = document.createElement("div");
   root.className = "sets-editor-root";
 
@@ -1829,6 +1833,19 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
   }
 
   root.append(wrap, buttons);
+
+  if (inline) {
+    root.classList.add("inline-add");
+    const square = (btn, text, label) => {
+      btn.textContent = text;
+      btn.setAttribute("aria-label", label);
+      if (!btn.title) btn.title = label;
+    };
+    square(addBtn, "+", "Add set");
+    repButtons.forEach((btn, i) => square(btn, `x${i + 1}`, btn.title));
+    const repeatBtn = buttons.querySelector(".repeat-set-row");
+    if (repeatBtn) square(repeatBtn, "↻", repeatBtn.title);
+  }
 
   function renumber() {
     [...wrap.children].forEach((row, i) => {

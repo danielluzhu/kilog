@@ -139,20 +139,10 @@ renderLocationBar();
 
 // One row to start: most entries are typed as a single "135x5x3" or pasted
 // as a whole session, and rows that are wanted are one button away.
-const setsEditor = buildSetsEditor([""], { inline: true, placeholder: "100x5" });
+// The compact editor: the exercise, the set and all its buttons fit one
+// line of a phone.
+const setsEditor = buildSetsEditor([""], { inline: true });
 setsList.appendChild(setsEditor.el);
-// Rarely used here (a session is mostly typed into the one row), so it's a
-// small "+" at the end of the last set's line rather than a button of its
-// own row. Single and Double shrink to "x1"/"x2" squares beside it, so the
-// exercise, the set and all its buttons fit one line of a phone.
-setsEditor.addButton.textContent = "+";
-setsEditor.addButton.title = "Add set";
-setsEditor.addButton.setAttribute("aria-label", "Add set");
-setsEditor.repButtons.forEach((btn, i) => {
-  btn.textContent = `x${i + 1}`;
-  btn.setAttribute("aria-label", btn.title);
-});
-setsEditor.el.classList.add("inline-add");
 
 let dictionary = [];
 
@@ -638,6 +628,7 @@ function startEdit(tr) {
   const editor = buildSetsEditor(sets, {
     startingLoadKind: startingLoadKindFor(dictionary, exercise, nameFor(exercise)),
     repeatButton: true,
+    inline: true,
   });
   tr.querySelector(".cell-sets-edit").appendChild(editor.el);
   tr.querySelector(".save-btn").onclick = () => saveEdit(tr, id, editor);
