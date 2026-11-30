@@ -442,7 +442,8 @@ function scaledSets(slot) {
 // speed squat five sets either way — and scaled by the week type like
 // everything else.
 const MENUS = {
-  technique: { label: "Technique", pick: "2–3", sets: "2–3", projectedSets: 6 },
+  technique: { label: "Technique", pick: "2–3", sets: "2–3", projectedSets: 6,
+    note: "Pause every catch: hold the receiving position for two seconds before you stand up or recover." },
   core: { label: "Core", pick: "3–5", sets: "2–3", projectedSets: 10 },
   // Pick one and do all five sets of it. The grid marks it as the lift's
   // own code plus "var", coloured by the options' load.
@@ -1014,6 +1015,7 @@ function readTables(day, dayIndex) {
           .map((t) => escapeHtml(menu === "core" ? nameOf(t.ex) || t.ex : t.ex))
           .join(" · ")}</span>
         <span class="plan-menu-sets">~${menuBlockSets(menu)} sets</span></summary>
+      ${m.note ? `<p class="plan-slot-note" style="margin:0.6rem 0.75rem 0.4rem">${escapeHtml(m.note)}</p>` : ""}
       <table class="plan-table"><tbody>${options.map(slotRowRead).join("")}</tbody></table>
     </details>`);
   }
