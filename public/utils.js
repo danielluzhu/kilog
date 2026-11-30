@@ -1768,7 +1768,11 @@ function isLandmineExercise(abbreviation, fullName) {
 // it: every surface that edits an existing workout (the history rows, the
 // Lapse table, the day panel) needs to be able to add sets too, not just the
 // log-a-workout form.
-function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = false } = {}) {
+//
+// `inline` puts the buttons on the last set's own line, before its ✕, rather
+// than on a line of their own under the rows — for the log form, where the
+// whole entry has to fit one line of a phone.
+function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = false, inline = false, placeholder = "e.g. 100x5" } = {}) {
   const root = document.createElement("div");
   root.className = "sets-editor-root";
 
@@ -1795,6 +1799,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
   // session — without typing the "x1". A weight typed alone in the last row
   // gets the reps added to it; otherwise a new row starts at the previous
   // set's weight, selected so the next number typed replaces it.
+  const repButtons = [];
   for (const [reps, word] of [[1, "Single"], [2, "Double"]]) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1803,6 +1808,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
     btn.title = `Add a ${word.toLowerCase()} (a set of ${reps} rep${reps === 1 ? "" : "s"})`;
     btn.addEventListener("click", () => addRepSet(reps));
     buttons.append(btn);
+    repButtons.push(btn);
   }
   if (repeatButton) {
     const repeatBtn = document.createElement("button");
@@ -1828,6 +1834,13 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
     [...wrap.children].forEach((row, i) => {
       row.querySelector(".set-row-num").textContent = `#${i + 1}`;
     });
+    // Rows come and go (added, removed, split), so the buttons are re-placed
+    // into whichever row is last now; with no rows left they fall back under.
+    if (inline) {
+      const last = wrap.lastElementChild;
+      if (last) last.insertBefore(buttons, last.querySelector(".remove-set"));
+      else root.append(buttons);
+    }
   }
 
   // The kind of prefix this editor offers ("sled" / "bar" / null), and the
@@ -1863,7 +1876,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
       </label>
       <input type="text" inputmode="decimal" class="set-sled-kg" value="${escapeHtml(kgValue)}"
              placeholder="kg" title="This machine's sled weight for these sets. Blank uses the exercise's configured weight." />
-      <input type="text" class="set-value" placeholder="e.g. 100x5" value="${escapeHtml(rest)}" />
+      <input type="text" class="set-value" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(rest)}" />
       <button type="button" class="small remove-set" title="Remove set">✕</button>
     `;
     row.querySelector(".remove-set").addEventListener("click", () => {
@@ -1981,7 +1994,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
   // `addButton` is handed out so a caller can move the button somewhere of
   // its own — the log form puts it in the row with Save — while every other
   // surface leaves it where it is, under the rows it adds to.
-  return { el: root, addButton: addBtn, addRow, values: values_, reset, setStartingLoadKind };
+  return { el: root, addButton: addBtn, repButtons, addRow, values: values_, reset, setStartingLoadKind };
 }
 
 // ---------- scoring a single set for 1RM purposes ----------

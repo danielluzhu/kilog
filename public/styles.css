@@ -426,11 +426,20 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 .sets-editor-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 /* The log form's small "+": the rows and the button sit side by side, the
    button aligned to the bottom, so it ends the last set's line. */
-.sets-editor-root.inline-add { flex-direction: row; flex-wrap: wrap; align-items: flex-end; }
-.sets-editor-root.inline-add .sets-editor { flex: 1 1 11rem; min-width: 0; }
-/* Single/Double keep the "+"'s height so the three end the line together. */
-.sets-editor-root.inline-add .rep-set-row { height: 2.25rem; min-height: 0; flex-shrink: 0; white-space: nowrap; }
-/* It and each row's ✕ are the same square, on every screen size. */
+.sets-editor-root.inline-add { flex-direction: row; align-items: flex-end; }
+.sets-editor-root.inline-add .sets-editor { flex: 1 1 auto; min-width: 0; }
+/* The buttons ride inside the last set's row (see `inline` in
+   buildSetsEditor) as items of that line, in the order x1 x2 + ✕, and the
+   set box gives up whatever width they need. */
+.sets-editor-root.inline-add .sets-editor-buttons { display: contents; }
+.sets-editor-root.inline-add .set-value { flex: 1 1 auto; min-width: 3.5rem; width: auto; }
+.sets-editor-root.inline-add .rep-set-row { order: 1; }
+.sets-editor-root.inline-add .add-set-row { order: 2; }
+.sets-editor-root.inline-add .remove-set { order: 3; }
+/* One set needs no "#1". */
+.sets-editor-root.inline-add .set-input-row:only-child .set-row-num { display: none; }
+/* They and each row's ✕ are the same square, on every screen size. */
+.sets-editor-root.inline-add .rep-set-row,
 .sets-editor-root.inline-add .add-set-row,
 .sets-editor-root.inline-add .remove-set {
   flex-shrink: 0;
@@ -1524,8 +1533,13 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
      The exercise box narrows to fit an abbreviation so its sets still fit
      beside it on the same line. */
   #add-form .row { gap: 0.5rem; margin-bottom: 0.6rem; }
-  #add-form .entry-row .exercise-field { flex-basis: 6.5rem; }
-  #add-form .entry-row .sets-field { flex-basis: 11rem; }
+  #add-form .entry-row { flex-wrap: nowrap; }
+  #add-form .entry-row .exercise-field { flex: 0 0 4.75rem; }
+  #add-form .entry-row .sets-field { flex: 1 1 0; max-width: none; }
+  .sets-editor-root.inline-add .rep-set-row,
+  .sets-editor-root.inline-add .add-set-row,
+  .sets-editor-root.inline-add .remove-set { width: 2rem; }
+  #add-form input[type="text"].set-value { padding-left: 0.4rem; padding-right: 0.4rem; }
   #add-form input[type="date"] { width: auto; }
   /* The date's own text and picker button are what set its floor, so they
      come down with it — the box is a value being read, not typed into. */
