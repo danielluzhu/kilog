@@ -24,8 +24,9 @@
 //              of two squat options: a pause front squat, or speed work (a
 //              fast squat and box jumps).
 //   Thursday   rest.
-//   Friday     heavy snatch variations (pick one, five sets) and the heavy front
-//              squat, two doubles and back-off sets of four.
+//   Friday     heavy snatch again, as Monday — three doubles, then two
+//              singles — and the heavy front squat, two doubles and back-off
+//              sets of four.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
 //              pull-ups, both at medium.
 //   Sunday     rest.
@@ -42,9 +43,8 @@
 // medium pull-ups and dips come after the clean & jerk variations, so tired
 // triceps never meet that day's jerks.
 //
-// The snatch goes heavy twice, Monday and Friday, three days apart either
-// way round the weekend: the full lift on Monday, a variation on Friday, so
-// the two heavy days don't ask for the same thing.
+// The snatch goes heavy twice, Monday and Friday, the same session both days,
+// with three days between them either way round the weekend.
 //
 // The squat has three days: a heavy back squat Monday, a light-to-medium
 // pause or speed day Wednesday, and a heavy front squat Friday. Thursday's
@@ -78,16 +78,8 @@ const CLEAN_TECHNIQUE = [
     note: "One clean, stand, then two front squats." },
 ];
 
-// "Pick one" menus: a variation of the competition lift, done for five sets,
+// "Pick one" menus: Saturday's clean & jerk variation, done for five sets,
 // and Wednesday's squat, which is either a pause front squat or speed work.
-const SNATCH_VARIATIONS = [
-  { ex: "HS", group: "Snatch", menu: "variation", load: "heavy", sets: 5, reps: 2, pctLo: 0.8, pctHi: 0.88, ref: "S",
-    note: "From the knee or above. Same finish as the full lift." },
-  { ex: "BS", group: "Snatch", menu: "variation", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9, ref: "S",
-    note: "Blocks at the knee. Patient off the blocks, fast through the hip." },
-  { ex: "SN+OHSQ", group: "Snatch", menu: "variation", load: "heavy", sets: 5, reps: "1+2", pctLo: 0.75, pctHi: 0.83, ref: "S",
-    note: "One snatch, then two overhead squats out of the catch." },
-];
 const CLEAN_VARIATIONS = [
   { ex: "hcJ", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: 1, pctLo: 0.72, pctHi: 0.82, ref: "CJ",
     note: "Hang clean from the knee, then the jerk." },
@@ -158,10 +150,13 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Friday",
-      title: "Snatch technique · heavy snatch variation · heavy front squat",
+      title: "Snatch technique · heavy snatch · heavy front squat",
       slots: [
         ...SNATCH_TECHNIQUE,
-        ...SNATCH_VARIATIONS,
+        { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
+          note: "Three doubles, then the singles." },
+        { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
+          note: "Two singles. Two misses at the same weight ends the snatch for the day." },
         { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.8,
           note: "Back-off sets: two or three. Stop at two if the chest starts to drop." },
