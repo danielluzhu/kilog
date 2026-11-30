@@ -1787,7 +1787,23 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
   // "Repeat set" appends one copy of the last set entered — the common case
   // of logging another set identical to the one before it. A row holding
   // several sets ("100x5, 100x5") contributes only its last one.
-  let buttons = addBtn;
+  const buttons = document.createElement("div");
+  buttons.className = "sets-editor-buttons";
+  buttons.append(addBtn);
+
+  // "Single" and "Double" log a set of 1 or 2 reps — most of a weightlifting
+  // session — without typing the "x1". A weight typed alone in the last row
+  // gets the reps added to it; otherwise a new row starts at the previous
+  // set's weight, selected so the next number typed replaces it.
+  for (const [reps, word] of [[1, "Single"], [2, "Double"]]) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `small rep-set-row rep-set-${reps}`;
+    btn.textContent = `+ ${word}`;
+    btn.title = `Add a ${word.toLowerCase()} (a set of ${reps} rep${reps === 1 ? "" : "s"})`;
+    btn.addEventListener("click", () => addRepSet(reps));
+    buttons.append(btn);
+  }
   if (repeatButton) {
     const repeatBtn = document.createElement("button");
     repeatBtn.type = "button";
@@ -1803,9 +1819,7 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
       if (last && last.querySelector(".set-value").value.trim() === "") last.remove();
       addRow(previous);
     });
-    buttons = document.createElement("div");
-    buttons.className = "sets-editor-buttons";
-    buttons.append(addBtn, repeatBtn);
+    buttons.append(repeatBtn);
   }
 
   root.append(wrap, buttons);
@@ -1886,6 +1900,25 @@ function buildSetsEditor(values = [], { startingLoadKind = null, repeatButton = 
   function addRow(value = "") {
     wrap.appendChild(createRow(value));
     renumber();
+  }
+
+  function addRepSet(reps) {
+    const last = wrap.lastElementChild;
+    const lastInput = last?.querySelector(".set-value");
+    const typed = lastInput?.value.trim() ?? "";
+    if (/^\d+(?:\.\d+)?$/.test(typed)) {
+      lastInput.value = `${typed}x${reps}`;
+      return;
+    }
+    // The previous set's weight and starting-weight prefix, if it had any.
+    const previous = [...wrap.children].flatMap(rowSetValues).filter((v) => v !== "").at(-1);
+    const { kind, kg, rest } = splitLoadPrefix(previous ?? "");
+    const weight = rest.match(/^\s*(\d+(?:\.\d+)?)\s*x/i)?.[1] ?? "";
+    if (last && typed === "") last.remove();
+    addRow(combineLoadPrefix(kind, kg, `${weight}x${reps}`));
+    const input = wrap.lastElementChild.querySelector(".set-value");
+    input.focus();
+    input.setSelectionRange(0, weight.length);
   }
 
   // A row's own checkbox applies to every set split out of it, unless the
