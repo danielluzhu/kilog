@@ -98,6 +98,8 @@ const CORE_WORK = [
     note: "Only as far out as the back stays flat." },
   { ex: "LL", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 10,
     note: "Hanging, legs straight, no swing." },
+  { ex: "FacePull", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: 15,
+    note: "Cable or band at forehead height. Pull to the face, elbows high, finish with the thumbs pointing back." },
 ];
 
 const DEFAULT_PLAN = {
@@ -380,6 +382,7 @@ const PLAN_ONLY_NAMES = {
   DeadBug: "Dead Bug",
   HollowHold: "Hollow Hold",
   AbWheel: "Ab Wheel Rollout",
+  FacePull: "Face Pull",
 };
 
 function nameOf(abbrev) {
