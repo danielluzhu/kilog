@@ -17,16 +17,18 @@
 //
 // Five training days and two rest days (Thursday and Sunday):
 //
-//   Monday     heavy snatch — three doubles, then two singles — and the heavy
-//              back squat, two doubles and back-off sets of three to five.
+//   Monday     heavy snatch — three doubles, two singles, then three back-off
+//              doubles — and the heavy back squat, two doubles and back-off
+//              sets of three to five.
 //   Tuesday    upper body: pull-ups, dips and rows. No legs, no bar overhead.
-//   Wednesday  heavy clean & jerk — two doubles, then three singles — and one
+//   Wednesday  heavy clean & jerk — two doubles, three singles, then three
+//              back-off doubles — and one
 //              of two squat options: a pause front squat, or speed work (a
 //              fast squat and box jumps).
 //   Thursday   rest.
-//   Friday     heavy snatch again, as Monday — three doubles, then two
-//              singles — and the heavy front squat, two doubles and back-off
-//              sets of four.
+//   Friday     heavy snatch again, as Monday — three doubles, two singles,
+//              then three back-off doubles — and the heavy front squat, two
+//              doubles and back-off sets of four.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
 //              pull-ups, both at medium.
 //   Sunday     rest.
@@ -45,6 +47,10 @@
 //
 // The snatch goes heavy twice, Monday and Friday, the same session both days,
 // with three days between them either way round the weekend.
+//
+// Every heavy lift session ends on three back-off doubles at 75-80%. The
+// singles test the lift; the doubles are where the reps that build it come
+// from — without them a heavy day is only seven or eight reps above 75%.
 //
 // The squat has three days: a heavy back squat Monday, a light-to-medium
 // pause or speed day Wednesday, and a heavy front squat Friday. Thursday's
@@ -110,7 +116,9 @@ const DEFAULT_PLAN = {
         { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
           note: "Three doubles, then the singles." },
         { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
-          note: "Two singles. Two misses at the same weight ends the snatch for the day." },
+          note: "Two singles. Two misses at the same weight ends the singles — go to the back-off doubles." },
+        { ex: "S", group: "Snatch", load: "medium", sets: 3, reps: 2, pctLo: 0.75, pctHi: 0.8,
+          note: "Back-off doubles after the singles. Crisp and fast — this is where the reps are." },
         { ex: "SQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "SQ", group: "Squat", load: "medium", sets: 3, reps: "3–5", pctLo: 0.75, pctHi: 0.8,
           note: "Back-off sets. Five reps when it moves well, three when it doesn't." },
@@ -138,7 +146,9 @@ const DEFAULT_PLAN = {
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 2, reps: 2, pctLo: 0.78, pctHi: 0.85,
           note: "Two doubles, then the singles." },
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 3, reps: 1, pctLo: 0.87, pctHi: 0.93,
-          note: "Three singles. Stop on the second miss." },
+          note: "Three singles. Stop on the second miss and go to the back-off doubles." },
+        { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 3, reps: 2, pctLo: 0.75, pctHi: 0.8,
+          note: "Back-off doubles after the singles. Crisp and fast — this is where the reps are." },
         ...PAUSE_OR_SPEED,
       ],
     },
@@ -156,7 +166,9 @@ const DEFAULT_PLAN = {
         { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
           note: "Three doubles, then the singles." },
         { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
-          note: "Two singles. Two misses at the same weight ends the snatch for the day." },
+          note: "Two singles. Two misses at the same weight ends the singles — go to the back-off doubles." },
+        { ex: "S", group: "Snatch", load: "medium", sets: 3, reps: 2, pctLo: 0.75, pctHi: 0.8,
+          note: "Back-off doubles after the singles. Crisp and fast — this is where the reps are." },
         { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
         { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.8,
           note: "Back-off sets: two or three. Stop at two if the chest starts to drop." },
