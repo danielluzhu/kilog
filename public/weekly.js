@@ -30,7 +30,7 @@
 //              then three back-off doubles — and the heavy front squat, two
 //              doubles and back-off sets of four.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
-//              pull-ups, both at medium.
+//              pull-ups, both at medium, then the Romanian deadlift.
 //   Sunday     rest: stretching.
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
@@ -239,6 +239,8 @@ const DEFAULT_PLAN = {
           note: "After the jerks, never before them." },
         { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: "5–8", pctLo: 0.7, pctHi: 0.78,
           note: "Weighted, two reps short of failure." },
+        { ex: "RDL", group: "Accessory", load: "medium", sets: 3, reps: "6–8", pctLo: 0.6, pctHi: 0.7,
+          note: "After the pull-ups. Soft knees, bar down the thighs to mid-shin; hamstrings, not the low back." },
       ],
     },
     {
