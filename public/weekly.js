@@ -114,6 +114,8 @@ const CLEAN_TECHNIQUE = [
     note: "Fast elbows, meet the bar in the rack. From the knee (hang clean) on alternate sessions." },
   { ex: "C+FSQ", group: "Clean & Jerk", load: "technique", sets: 2, reps: "1+2", pctLo: 0.55, pctHi: 0.65, ref: "CJ",
     note: "One clean, stand, then two front squats." },
+  { ex: "FRBH", group: "Clean & Jerk", load: "technique", sets: 2, reps: "15–20 s", pctLo: 0.55, pctHi: 0.7, ref: "CJ",
+    note: "Paused front rack squat hold: clean grip, sit to the bottom and hold there, elbows up, chest tall." },
 ];
 
 // "Pick one" menus: Saturday's clean & jerk variation, done for five sets,
