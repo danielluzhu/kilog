@@ -173,6 +173,8 @@ const PAUSE_OR_SPEED = [
     note: "Option two, after the fast squats. Step down, don't jump down." },
 ];
 
+const REST_DAY_NOTE = "Stretch: work through the Stretches list below, 20–30 minutes.";
+
 const DEFAULT_PLAN = {
   version: 1,
   days: [
@@ -227,7 +229,8 @@ const DEFAULT_PLAN = {
       name: "Thursday",
       rest: true,
       title: "Rest",
-      note: "Stretch: work through the Stretches list below, 20–30 minutes.",
+      note: REST_DAY_NOTE,
+      stretch: true,
       slots: [],
     },
     {
@@ -265,7 +268,8 @@ const DEFAULT_PLAN = {
       name: "Sunday",
       rest: true,
       title: "Rest",
-      note: "Stretch: work through the Stretches list below, 20–30 minutes.",
+      note: REST_DAY_NOTE,
+      stretch: true,
       slots: [],
     },
   ],
@@ -303,6 +307,8 @@ const LOAD_RANK = { heavy: 0, medium: 1, light: 2, technique: 3 };
 // The two taxonomies together are what the day strip and the week grid read.
 const ACCESSORY_GROUP = "Accessory";
 const CARDIO_FOCUS = "Run / hike";
+// The grid's last row: the days given over to the Stretches list.
+const STRETCH_FOCUS = "Stretch";
 
 // The movements the week exists to move. Only these are checked for coverage
 // — an accessory is not owed a heavy day, and saying so about it every load
@@ -329,7 +335,7 @@ const gridRowFor = (focus) => GRID_ROW_ALIASES[focus] || focus;
 const GRID_TECHNIQUE_LABELS = { Snatch: "S", "Clean & Jerk": "CJ" };
 // On a phone the whole week has to fit across, so the row names shorten to
 // these (the full name stays in the tooltip).
-const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pulls: "Pull", [CARDIO_FOCUS]: "Run" };
+const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pulls: "Pull", [CARDIO_FOCUS]: "Run", [STRETCH_FOCUS]: "Str" };
 
 // Grid row order: the goal movements lead, then the named support blocks,
 // then everything else by how much of the week it takes up.
@@ -1182,6 +1188,10 @@ function renderGrid() {
       }
       row.cells[i].push({ ex: slot.ex, load: slot.load, focus });
     }
+    if (day.stretch) {
+      // Drawn like cardio: not lifting, so no load colour of its own.
+      rowFor(STRETCH_FOCUS).cells[i].push({ ex: "Stretch", load: "light", cardio: true });
+    }
     if (day.cardio) {
       rowFor(CARDIO_FOCUS).cells[i].push({
         ex: day.cardio.activity || "Cardio",
@@ -1196,6 +1206,8 @@ function renderGrid() {
     const ai = FOCUS_ORDER.indexOf(a.focus);
     const bi = FOCUS_ORDER.indexOf(b.focus);
     if (ai !== bi) return (ai < 0 ? FOCUS_ORDER.length : ai) - (bi < 0 ? FOCUS_ORDER.length : bi);
+    if (a.focus === STRETCH_FOCUS) return 1;
+    if (b.focus === STRETCH_FOCUS) return -1;
     if (a.focus === CARDIO_FOCUS) return 1;
     if (b.focus === CARDIO_FOCUS) return -1;
     return b.wfu - a.wfu;
@@ -1480,7 +1492,15 @@ function wireEvents() {
     } else if (btn.classList.contains("plan-toggle-rest")) {
       const day = state.plan.days[dayIndex];
       day.rest = !day.rest;
-      if (day.rest) day.slots = [];
+      // A rest day is a stretching day; a training day isn't.
+      if (day.rest) {
+        day.slots = [];
+        day.stretch = true;
+        day.note = REST_DAY_NOTE;
+      } else {
+        delete day.stretch;
+        delete day.note;
+      }
       savePlan();
       render();
     } else if (btn.classList.contains("plan-remove-day")) {
