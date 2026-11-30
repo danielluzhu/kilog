@@ -94,6 +94,29 @@
     </form>
   </section>
 
+  <section class="card">
+    <div class="toolbar">
+      <h2 style="margin:0">All runs</h2>
+      <span class="muted" id="runs-count"></span>
+    </div>
+    <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
+      Every run, from the Log and from this page. Difficulty runs 1 to 5: <strong>1</strong> an
+      easy warm-up or cool-down (8:00/mi or slower, under 10 minutes), <strong>2</strong> easy but
+      longer, <strong>3</strong> a long easy run or a steady 7:00–8:00/mi, <strong>4</strong>
+      6:00–7:00/mi, <strong>5</strong> faster than 6:00/mi, like a mile trial. "Auto" is the
+      page's guess from the pace and time; pick a number to set it yourself.
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Run</th><th>Distance</th><th>Time</th><th>Pace</th><th>Difficulty</th></tr>
+        </thead>
+        <tbody id="runs-body"></tbody>
+      </table>
+    </div>
+    <div class="status" id="runs-status"></div>
+  </section>
+
   <section>
     <div class="toolbar">
       <h2 style="margin:0">History</h2>

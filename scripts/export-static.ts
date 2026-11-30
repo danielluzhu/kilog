@@ -115,6 +115,7 @@ try {
     if (page.sessions.length < 200) break;
   }
   await write("api/cardio.json", { sessions, total: cardioTotal });
+  await write("api/runs.json", await get("/api/runs"));
 
   // ---------- per-key endpoints ----------
 

@@ -116,3 +116,14 @@ if (!workoutColumns.some((c) => c.name === "fatigue_rating")) {
   // rating, the same as for the per-exercise rate.
   db.exec("ALTER TABLE workouts ADD COLUMN fatigue_rating REAL");
 }
+if (!workoutColumns.some((c) => c.name === "difficulty")) {
+  // A run's difficulty, 1 (an easy warm-up jog) to 5 (a mile trial), set by
+  // hand on the Runs page. NULL means "not set": the page suggests one from
+  // the pace and length (runDifficulty in public/cardio.js).
+  db.exec("ALTER TABLE workouts ADD COLUMN difficulty INTEGER");
+}
+const cardioColumns = db.query("PRAGMA table_info(cardio_sessions)").all() as { name: string }[];
+if (!cardioColumns.some((c) => c.name === "difficulty")) {
+  // Same as workouts.difficulty, for runs and hikes logged on the Runs page.
+  db.exec("ALTER TABLE cardio_sessions ADD COLUMN difficulty INTEGER");
+}

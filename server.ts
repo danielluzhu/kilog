@@ -908,6 +908,111 @@ function deleteCardio(id: number) {
   if (result.changes === 0) throw new Error("not found");
 }
 
+// ---------- all runs ----------
+// Every run, wherever it was logged: the Log's run exercises (their sets are
+// free text like "1 mile 7:30", read on the page) and the runs saved on the
+// Runs page. Small enough to send whole; the page filters and sorts.
+
+// A Log exercise is a run if it's the Run entry or its name says so.
+const RUN_NAME = /\b(run|running|jog|jogging|mile|miles)\b/i;
+
+function runExercises(): Map<string, string> {
+  const rows = db.query("SELECT abbreviation, full_name FROM exercise_dictionary").all() as {
+    abbreviation: string;
+    full_name: string;
+  }[];
+  const runs = new Map<string, string>();
+  for (const r of rows) {
+    if (r.abbreviation === "R" || RUN_NAME.test(r.full_name)) runs.set(r.abbreviation, r.full_name);
+  }
+  return runs;
+}
+
+function listRuns() {
+  const exercises = runExercises();
+  const abbrevs = [...exercises.keys()];
+  const logged = abbrevs.length
+    ? (db
+        .query(
+          `SELECT id, date, exercise, difficulty FROM workouts
+           WHERE exercise IN (${abbrevs.map(() => "?").join(", ")})`
+        )
+        .all(...abbrevs) as { id: number; date: string; exercise: string; difficulty: number | null }[])
+    : [];
+  const setsByWorkout = new Map<number, string[]>();
+  if (logged.length) {
+    const sets = db
+      .query(
+        `SELECT workout_id, value FROM sets
+         WHERE workout_id IN (${logged.map(() => "?").join(", ")})
+         ORDER BY workout_id, set_number`
+      )
+      .all(...logged.map((w) => w.id)) as { workout_id: number; value: string }[];
+    for (const s of sets) {
+      const list = setsByWorkout.get(s.workout_id) ?? [];
+      list.push(s.value);
+      setsByWorkout.set(s.workout_id, list);
+    }
+  }
+
+  const sessions = db
+    .query(
+      `SELECT id, date, distance_value, distance_unit, duration_seconds, notes, difficulty
+       FROM cardio_sessions WHERE activity = 'run'`
+    )
+    .all() as {
+    id: number;
+    date: string;
+    distance_value: number;
+    distance_unit: string;
+    duration_seconds: number;
+    notes: string;
+    difficulty: number | null;
+  }[];
+
+  const runs = [
+    ...logged.map((w) => ({
+      source: "log",
+      id: w.id,
+      date: w.date,
+      exercise: w.exercise,
+      exerciseName: exercises.get(w.exercise) || null,
+      sets: setsByWorkout.get(w.id) ?? [],
+      difficulty: w.difficulty,
+    })),
+    ...sessions.map((c) => ({
+      source: "cardio",
+      id: c.id,
+      date: c.date,
+      distanceValue: c.distance_value,
+      distanceUnit: c.distance_unit,
+      durationSeconds: c.duration_seconds,
+      notes: c.notes,
+      difficulty: c.difficulty,
+    })),
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+
+  return { runs };
+}
+
+const RUN_SOURCES: Record<string, string> = { log: "workouts", cardio: "cardio_sessions" };
+const MAX_DIFFICULTY = 5;
+
+function setRunDifficulty(body: any) {
+  const table = RUN_SOURCES[String(body?.source ?? "")];
+  const id = Number(body?.id);
+  if (!table) throw new Error("source must be 'log' or 'cardio'");
+  if (!Number.isInteger(id)) throw new Error("id is required");
+  const raw = body?.difficulty;
+  const difficulty = raw === null || raw === undefined || raw === "" ? null : Number(raw);
+  if (difficulty !== null && !(Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= MAX_DIFFICULTY)) {
+    throw new Error(`difficulty must be a whole number from 1 to ${MAX_DIFFICULTY}, or empty`);
+  }
+  const result = db.prepare(`UPDATE ${table} SET difficulty = ? WHERE id = ?`).run(difficulty, id);
+  if (result.changes === 0) throw new Error("not found");
+  return { source: body.source, id, difficulty };
+}
+
 // ---------- settings (private) ----------
 // Your current location: a place name and its time zone, set on the Log and
 // kept until you change it. The time zone is where "today" ends (see
@@ -1076,6 +1181,13 @@ async function route(req: Request): Promise<Response> {
     if (cardioMatch && req.method === "DELETE") {
       deleteCardio(Number(cardioMatch[1]));
       return json({ ok: true });
+    }
+
+    if (pathname === "/api/runs" && req.method === "GET") {
+      return json(listRuns());
+    }
+    if (pathname === "/api/runs/difficulty" && req.method === "POST") {
+      return json(setRunDifficulty(await req.json()));
     }
 
     if (pathname === "/api/fatigue-rates" && req.method === "GET") {
