@@ -653,6 +653,9 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
    quieter — the raw count leads, the weighted one qualifies it. */
 .day-wfu { font-size: 0.8rem; color: var(--muted); opacity: 0.85; }
 .day-wfu::before { content: "·"; margin-right: 0.25rem; }
+/* Quiet until wanted: copying a day out is occasional, so it shouldn't
+   compete with the day's numbers. */
+.day-copy { margin-left: 0.4rem; font-weight: normal; }
 .set-count { font-size: 0.75rem; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
 
 .pill {

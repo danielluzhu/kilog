@@ -423,6 +423,13 @@ function renderDays(days, append) {
     headerTr.setAttribute("role", "button");
     headerTr.setAttribute("aria-expanded", String(open));
     headerTr.innerHTML = dayHeaderHtml(day.date, day.workouts, fatigueV2Shown() ? day.fatigueV2 : undefined);
+    dayWorkouts.set(day.date, day.workouts);
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "small day-copy";
+    copyBtn.textContent = "Copy";
+    copyBtn.title = "Copy this day's workout as plain text, e.g. to paste into a chatbot for a critique";
+    headerTr.querySelector(".day-summary").appendChild(copyBtn);
     tbody.appendChild(headerTr);
 
     for (const w of day.workouts) {
@@ -454,11 +461,71 @@ function toggleDay(headerTr) {
   }
 }
 
+// ---------- copy a day as plain text ----------
+// A day's workout written out for pasting into a chatbot to critique: no
+// markup, every exercise on its own numbered block, sets one per line with
+// any sled/bar starting weight spelled out, so nothing has to be decoded.
+
+const dayWorkouts = new Map(); // date -> that day's workouts, as last drawn
+
+function setPlainText(raw, abbreviation) {
+  const { kind, kg, rest } = splitLoadPrefix(raw);
+  if (!kind) return rest;
+  const label = LOAD_PREFIX_LABELS[kind];
+  return `${label} (${roundKg(startingWeightFor(kind, kg, abbreviation))}kg) + ${rest}`;
+}
+
+function dayPlainText(date, workouts) {
+  const { total, fatigueUnits } = summarizeDay(workouts);
+  const places = [...new Set(workouts.map((w) => w.location).filter(Boolean))];
+  const lines = [
+    `Workout: ${formatDayHeading(date)}${places.length ? ` (${places.join(", ")})` : ""}`,
+    "Weights in kg. Sets written as weight x reps; a set of 0 reps is a miss.",
+    `Total: ${total} working set${total === 1 ? "" : "s"}, ${formatFatigueUnits(fatigueUnits)} WFU (weighted fatigue units)`,
+    "",
+  ];
+  workouts.forEach((w, i) => {
+    const name = w.exerciseName ? `${w.exerciseName} (${w.exercise})` : w.exercise;
+    const tier = FATIGUE_TIER_LABELS[classifyFatigueTier(w.exercise, w.exerciseName)];
+    lines.push(`${i + 1}. ${name} [${tier}]`);
+    const sets = (w.sets ?? []).filter((s) => String(s ?? "").trim() !== "");
+    if (!sets.length) lines.push("   (no sets logged)");
+    sets.forEach((s, j) => lines.push(`   Set ${j + 1}: ${setPlainText(s, w.exercise)}`));
+    if (hasFatigueRating(classifyFatigueTier(w.exercise, w.exerciseName), w.fatigueRating)) {
+      lines.push(`   Effort rating: ${w.fatigueRating} WFU`);
+    }
+    lines.push("");
+  });
+  return lines.join("\n").trimEnd() + "\n";
+}
+
+async function copyDay(btn) {
+  const date = btn.closest("tr.day-header-row").dataset.date;
+  const text = dayPlainText(date, dayWorkouts.get(date) ?? []);
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied";
+  } catch {
+    // Clipboard access is denied outside a secure context — prompt() at
+    // least puts the text somewhere it can be selected by hand.
+    window.prompt("Copy this workout:", text);
+    return;
+  }
+  clearTimeout(btn.resetTimer);
+  btn.resetTimer = setTimeout(() => (btn.textContent = "Copy"), 1500);
+}
+
 $("#log-body").addEventListener("click", (e) => {
+  const copy = e.target.closest(".day-copy");
+  if (copy) {
+    copyDay(copy);
+    return;
+  }
   const header = e.target.closest("tr.day-header-row");
   if (header) toggleDay(header);
 });
 $("#log-body").addEventListener("keydown", (e) => {
+  if (e.target.closest(".day-copy")) return; // the button's own Enter/Space click copies
   const header = e.target.closest("tr.day-header-row");
   if (header && (e.key === "Enter" || e.key === " ")) {
     e.preventDefault();
