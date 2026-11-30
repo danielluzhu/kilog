@@ -38,7 +38,8 @@
 // only bar work of the day. Monday's always include the drop snatch and the
 // snatch balance, paused in the catch; Tuesday's the press in squat and the
 // overhead squat, paused in the bottom; Wednesday's the tall clean and the
-// tall jerk; Friday's the hip snatch. Light drills first warm up the positions the
+// tall jerk; Friday's the hip snatch; Saturday's the pause dip jerk and
+// jerk recoveries. Light drills first warm up the positions the
 // heavy work needs, and on Tuesday they come before the pulling tires the
 // grip and the back.
 //
@@ -137,6 +138,16 @@ const WEDNESDAY_CLEAN_TECHNIQUE = [
     note: "Priority on Wednesday — always do this one. Start tall in the rack, no dip; punch under into the split." },
   ...CLEAN_TECHNIQUE.filter((slot) => slot.ex !== "TC"),
 ];
+// Saturday's drills lead with the pause dip jerk and jerk recoveries: the
+// dip and the split held still, ahead of the day's clean & jerk variation.
+// Those two are always done; the clean drills stay optional.
+const SATURDAY_CLEAN_TECHNIQUE = [
+  { ex: "PDJ", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
+    note: "Priority on Saturday — always do this one. Two-second pause in the bottom of the dip, torso upright, then drive." },
+  { ex: "JRec", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
+    note: "Priority on Saturday — always do this one. Bar locked out in the split, hold two seconds; front foot back first, then the back foot up." },
+  ...CLEAN_TECHNIQUE,
+];
 const PAUSE_OR_SPEED = [
   { ex: "PFSQ", group: "Squat", menu: "speed", load: "medium", sets: 3, reps: 3, pctLo: 0.68, pctHi: 0.75, ref: "FSQ",
     note: "Option one. Two-second pause in the bottom, off the front squat's max." },
@@ -219,7 +230,7 @@ const DEFAULT_PLAN = {
       name: "Saturday",
       title: "Clean technique · clean & jerk variation · dip · pull-up",
       slots: [
-        ...CLEAN_TECHNIQUE,
+        ...SATURDAY_CLEAN_TECHNIQUE,
         ...CLEAN_VARIATIONS,
         { ex: "D", group: "Dip", load: "medium", sets: 3, reps: "6–8", pctLo: 0.72, pctHi: 0.8,
           note: "After the jerks, never before them." },
@@ -401,6 +412,8 @@ const PLAN_ONLY_NAMES = {
   MC: "Muscle Clean",
   TJ: "Tall Jerk",
   HipS: "Hip Snatch",
+  PDJ: "Pause Dip Jerk",
+  JRec: "Jerk Recovery",
   FRM: "Front Rack Mobility",
   DeadBug: "Dead Bug",
   HollowHold: "Hollow Hold",
