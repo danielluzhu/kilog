@@ -1773,9 +1773,22 @@ function isLandmineExercise(abbreviation, fullName) {
 // log form, and editing a logged day): the buttons shrink to squares — "+",
 // "x1", "x2", "↻" — and ride on the last set's own line before its ✕, rather
 // than taking a line of their own under the rows.
+//
+// `repsBox` adds a reps picker (x1–x30, x3 to start) for the set box to be
+// typed as a bare weight: "100" is taken as 100 for that many reps — when the
+// row is left for the next (+, x1, x2) or the sets are read to save. A set
+// typed in full ("100x5") is left as typed. It can be hidden for exercises
+// where a bare number already means something else (a run's distance), and
+// then bare numbers pass through untouched.
 function buildSetsEditor(
   values = [],
-  { startingLoadKind = null, repeatButton = false, inline = false, placeholder = inline ? "100x5" : "e.g. 100x5" } = {}
+  {
+    startingLoadKind = null,
+    repeatButton = false,
+    inline = false,
+    repsBox = false,
+    placeholder = repsBox ? "100" : inline ? "100x5" : "e.g. 100x5",
+  } = {}
 ) {
   const root = document.createElement("div");
   root.className = "sets-editor-root";
@@ -1788,6 +1801,7 @@ function buildSetsEditor(
   addBtn.className = "small add-set-row";
   addBtn.textContent = "+ Add set";
   addBtn.addEventListener("click", () => {
+    applyRepsBox(wrap.lastElementChild);
     addRow();
     wrap.lastElementChild?.querySelector(".set-value").focus();
   });
@@ -1797,6 +1811,27 @@ function buildSetsEditor(
   // several sets ("100x5, 100x5") contributes only its last one.
   const buttons = document.createElement("div");
   buttons.className = "sets-editor-buttons";
+
+  let repsSelect = null;
+  if (repsBox) {
+    repsSelect = document.createElement("select");
+    repsSelect.className = "reps-box";
+    repsSelect.title = "Reps for a weight typed on its own";
+    repsSelect.setAttribute("aria-label", "Reps");
+    for (let n = 1; n <= 30; n++) repsSelect.add(new Option(`x${n}`, String(n), n === 3, n === 3));
+    buttons.append(repsSelect);
+  }
+  const repsActive = () => !!repsSelect && !repsSelect.hidden;
+  // "100" -> "100x3"; anything else unchanged.
+  const withReps = (rest) =>
+    repsActive() && /^\d+(?:\.\d+)?$/.test(rest.trim()) ? `${rest.trim()}x${repsSelect.value}` : rest;
+  // Writes the reps into a row left holding a bare weight, so what was meant
+  // is on screen before the box is turned for the next set.
+  function applyRepsBox(row) {
+    const input = row?.querySelector(".set-value");
+    if (input) input.value = withReps(input.value);
+  }
+
   buttons.append(addBtn);
 
   // "Single" and "Double" log a set of 1 or 2 reps — most of a weightlifting
@@ -1968,7 +2003,7 @@ function buildSetsEditor(
     return splitCombinedSetValue(raw).map((token) => {
       const { kind, kg, rest } = splitLoadPrefix(token);
       const effectiveKind = kind ?? (rowChecked ? kindLetter(rowKind) : null);
-      return combineLoadPrefix(effectiveKind, kind ? kg : rowKg, rest);
+      return combineLoadPrefix(effectiveKind, kind ? kg : rowKg, withReps(rest));
     });
   }
 
@@ -2011,7 +2046,12 @@ function buildSetsEditor(
   // `addButton` is handed out so a caller can move the button somewhere of
   // its own — the log form puts it in the row with Save — while every other
   // surface leaves it where it is, under the rows it adds to.
-  return { el: root, addButton: addBtn, repButtons, addRow, values: values_, reset, setStartingLoadKind };
+  // Hiding the reps box also stops it applying (see `repsBox` above).
+  function setRepsBoxVisible(visible) {
+    if (repsSelect) repsSelect.hidden = !visible;
+  }
+
+  return { el: root, addButton: addBtn, repButtons, setRepsBoxVisible, addRow, values: values_, reset, setStartingLoadKind };
 }
 
 // ---------- scoring a single set for 1RM purposes ----------

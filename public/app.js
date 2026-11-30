@@ -140,8 +140,10 @@ renderLocationBar();
 // One row to start: most entries are typed as a single "135x5x3" or pasted
 // as a whole session, and rows that are wanted are one button away.
 // The compact editor: the exercise, the set and all its buttons fit one
-// line of a phone.
-const setsEditor = buildSetsEditor([""], { inline: true });
+// line of a phone. The set box takes a weight and the reps box beside it
+// the reps, x3 unless turned — hidden for cardio, whose bare numbers are
+// distances and times rather than weights.
+const setsEditor = buildSetsEditor([""], { inline: true, repsBox: true });
 setsList.appendChild(setsEditor.el);
 
 let dictionary = [];
@@ -204,6 +206,7 @@ function syncAddFormSledVisibility() {
   const abbrev = $("#exercise").value.trim();
   setsEditor.setStartingLoadKind(startingLoadKindFor(dictionary, abbrev, nameFor(abbrev)));
   $("#rating-field").hidden = !isCardio(abbrev);
+  setsEditor.setRepsBoxVisible(!isCardio(abbrev));
 }
 
 // Cardio is the one place a workout's fatigue is typed in rather than worked
@@ -287,6 +290,7 @@ $("#add-form").addEventListener("submit", async (e) => {
     $("#exercise").value = "";
     $("#fatigue-rating").value = "";
     $("#rating-field").hidden = true;
+    setsEditor.setRepsBoxVisible(true);
     setsEditor.reset([""]);
     dateInput.value = date; // keep date for logging multiple exercises same day
 
