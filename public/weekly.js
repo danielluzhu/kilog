@@ -307,7 +307,8 @@ const LOAD_RANK = { heavy: 0, medium: 1, light: 2, technique: 3 };
 // The two taxonomies together are what the day strip and the week grid read.
 const ACCESSORY_GROUP = "Accessory";
 const CARDIO_FOCUS = "Run / hike";
-// The grid's last row: the days given over to the Stretches list.
+// The days given over to the Stretches list, marked on the grid's
+// accessory row.
 const STRETCH_FOCUS = "Stretch";
 
 // The movements the week exists to move. Only these are checked for coverage
@@ -327,7 +328,15 @@ const GOAL_FOCUSES = ["Snatch", "Clean & Jerk", "Squat", "Pull-up", "Dip"];
 // same marks is noise, not information. It still counts everywhere else on
 // the page. Hinge gets its own row, under Squat: the RDL and the leg curls
 // show nowhere else.
-const GRID_ROW_ALIASES = { "Pull-up": "Pulls", Dip: "Press", Jerk: "Clean & Jerk" };
+// Core work and the stretching days share the accessories' row, the last
+// one: support work, read in one line.
+const GRID_ROW_ALIASES = {
+  "Pull-up": "Pulls",
+  Dip: "Press",
+  Jerk: "Clean & Jerk",
+  Core: ACCESSORY_GROUP,
+  [STRETCH_FOCUS]: ACCESSORY_GROUP,
+};
 // Exercises that train a lift (and count toward it) but are drawn in another
 // row: the snatch pull and the clean high pull are pulls, whatever they're for.
 const GRID_ROW_BY_EXERCISE = { SRP: "Pulls", CHP: "Pulls" };
@@ -336,7 +345,7 @@ const gridRowFor = (focus) => GRID_ROW_ALIASES[focus] || focus;
 const GRID_TECHNIQUE_LABELS = { Snatch: "S", "Clean & Jerk": "CJ" };
 // On a phone the whole week has to fit across, so the row names shorten to
 // these (the full name stays in the tooltip).
-const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pulls: "Pull", [CARDIO_FOCUS]: "Run", [STRETCH_FOCUS]: "Str" };
+const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pulls: "Pull", [CARDIO_FOCUS]: "Run", [ACCESSORY_GROUP]: "Acc" };
 
 // Grid row order: the goal movements lead, then the named support blocks,
 // then everything else by how much of the week it takes up.
@@ -1196,7 +1205,7 @@ function renderGrid() {
     }
     if (day.stretch) {
       // Drawn like cardio: not lifting, so no load colour of its own.
-      rowFor(STRETCH_FOCUS).cells[i].push({ ex: "Stretch", load: "light", cardio: true });
+      rowFor(gridRowFor(STRETCH_FOCUS)).cells[i].push({ ex: "Stretch", load: "light", cardio: true });
     }
     if (day.cardio) {
       rowFor(CARDIO_FOCUS).cells[i].push({
@@ -1212,8 +1221,8 @@ function renderGrid() {
     const ai = FOCUS_ORDER.indexOf(a.focus);
     const bi = FOCUS_ORDER.indexOf(b.focus);
     if (ai !== bi) return (ai < 0 ? FOCUS_ORDER.length : ai) - (bi < 0 ? FOCUS_ORDER.length : bi);
-    if (a.focus === STRETCH_FOCUS) return 1;
-    if (b.focus === STRETCH_FOCUS) return -1;
+    if (a.focus === ACCESSORY_GROUP) return 1;
+    if (b.focus === ACCESSORY_GROUP) return -1;
     if (a.focus === CARDIO_FOCUS) return 1;
     if (b.focus === CARDIO_FOCUS) return -1;
     return b.wfu - a.wfu;
