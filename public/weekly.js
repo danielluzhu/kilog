@@ -152,15 +152,13 @@ const SATURDAY_CLEAN_TECHNIQUE = [
     note: "Priority on Saturday — always do this one. Bar locked out in the split, hold two seconds; front foot back first, then the back foot up." },
   ...CLEAN_TECHNIQUE,
 ];
-// Stability work that ends Tuesday and Friday: a carry overhead, a carry
-// in the rack, both one side at a time, and the Pallof press. Kettlebell or
+// Stability work that ends Tuesday and Friday: a single-arm carry,
+// alternating overhead and in the rack, and the Pallof press. Kettlebell or
 // dumbbell weights, so no percentages — heavy enough that holding the
 // position is the hard part, not the walk.
 const STABILITY = [
-  { ex: "SAOHC", group: "Accessory", load: "medium", sets: 3, reps: "20–30 m/side",
-    note: "One kettlebell locked out overhead, biceps by the ear. Ribs down, don't lean away from it." },
-  { ex: "SAFRC", group: "Accessory", load: "medium", sets: 3, reps: "20–30 m/side",
-    note: "One kettlebell in the rack, elbow under it. Walk tall, don't lean or twist." },
+  { ex: "Carry", group: "Accessory", load: "medium", sets: 4, reps: "20–30 m/side",
+    note: "One kettlebell, alternating sets: locked out overhead (biceps by the ear, ribs down), then in the rack (elbow under it). Walk tall, don't lean or twist." },
   { ex: "Pallof", group: "Accessory", load: "light", sets: 3, reps: "10/side",
     note: "Cable or band at chest height, side-on. Press out, hold two seconds, don't let it turn you." },
 ];
@@ -457,8 +455,7 @@ const PLAN_ONLY_NAMES = {
   MC: "Muscle Clean",
   TJ: "Tall Jerk",
   HipS: "Hip Snatch",
-  SAOHC: "Single-Arm Overhead Carry",
-  SAFRC: "Single-Arm Front Rack Carry",
+  Carry: "Single-Arm Carry",
   Pallof: "Pallof Press",
   PDJ: "Pause Dip Jerk",
   JRec: "Jerk Recovery",
