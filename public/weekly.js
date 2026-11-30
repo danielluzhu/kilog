@@ -20,7 +20,8 @@
 //   Monday     heavy snatch — three doubles, two singles, then three back-off
 //              doubles — and the heavy back squat, two doubles and back-off
 //              sets of three to five.
-//   Tuesday    upper body: pull-ups, dips and rows. No legs, no bar overhead.
+//   Tuesday    upper body: pull-ups, dips and rows, then carries and the
+//              Pallof press. No legs, no bar overhead.
 //   Wednesday  heavy clean & jerk — two doubles, three singles, then three
 //              back-off doubles — and one
 //              of two squat options: a pause front squat, or speed work (a
@@ -30,7 +31,8 @@
 //              then three back-off doubles — and the heavy front squat, two
 //              doubles and back-off sets of four.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
-//              pull-ups, both at medium, then the Romanian deadlift.
+//              pull-ups, both at medium, then the Romanian deadlift, carries
+//              and the Pallof press.
 //   Sunday     rest: stretching.
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
@@ -150,6 +152,18 @@ const SATURDAY_CLEAN_TECHNIQUE = [
     note: "Priority on Saturday — always do this one. Bar locked out in the split, hold two seconds; front foot back first, then the back foot up." },
   ...CLEAN_TECHNIQUE,
 ];
+// Stability work that ends Tuesday and Saturday: a carry overhead, a carry
+// in the rack, both one side at a time, and the Pallof press. Kettlebell or
+// dumbbell weights, so no percentages — heavy enough that holding the
+// position is the hard part, not the walk.
+const STABILITY = [
+  { ex: "SAOHC", group: "Accessory", load: "medium", sets: 3, reps: "20–30 m/side",
+    note: "One kettlebell locked out overhead, biceps by the ear. Ribs down, don't lean away from it." },
+  { ex: "SAFRC", group: "Accessory", load: "medium", sets: 3, reps: "20–30 m/side",
+    note: "One kettlebell in the rack, elbow under it. Walk tall, don't lean or twist." },
+  { ex: "Pallof", group: "Accessory", load: "light", sets: 3, reps: "10/side",
+    note: "Cable or band at chest height, side-on. Press out, hold two seconds, don't let it turn you." },
+];
 const PAUSE_OR_SPEED = [
   { ex: "PFSQ", group: "Squat", menu: "speed", load: "medium", sets: 3, reps: 3, pctLo: 0.68, pctHi: 0.75, ref: "FSQ",
     note: "Option one. Two-second pause in the bottom, off the front squat's max." },
@@ -190,6 +204,7 @@ const DEFAULT_PLAN = {
           note: "Full depth. Kept to medium: the heavy jerk is tomorrow." },
         { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: "8–10", pctLo: 0.6, pctHi: 0.68,
           note: "After the pull-ups. Flat back, bar to the lower ribs." },
+        ...STABILITY,
       ],
     },
     {
@@ -243,6 +258,7 @@ const DEFAULT_PLAN = {
           note: "Weighted, two reps short of failure." },
         { ex: "RDL", group: "Accessory", load: "medium", sets: 3, reps: "6–8", pctLo: 0.6, pctHi: 0.7,
           note: "After the pull-ups. Soft knees, bar down the thighs to mid-shin; hamstrings, not the low back." },
+        ...STABILITY,
       ],
     },
     {
@@ -420,6 +436,9 @@ const PLAN_ONLY_NAMES = {
   MC: "Muscle Clean",
   TJ: "Tall Jerk",
   HipS: "Hip Snatch",
+  SAOHC: "Single-Arm Overhead Carry",
+  SAFRC: "Single-Arm Front Rack Carry",
+  Pallof: "Pallof Press",
   PDJ: "Pause Dip Jerk",
   JRec: "Jerk Recovery",
   FRM: "Front Rack Mobility",
