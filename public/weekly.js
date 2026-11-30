@@ -24,7 +24,7 @@
 //   Wednesday  heavy clean & jerk — two doubles, three singles, then three
 //              back-off doubles — and one
 //              of two squat options: a pause front squat, or speed work (a
-//              fast squat and box jumps).
+//              fast squat and box jumps), then leg curls.
 //   Thursday   rest: stretching.
 //   Friday     heavy snatch again, as Monday — three doubles, two singles,
 //              then three back-off doubles — and the heavy front squat, two
@@ -204,6 +204,8 @@ const DEFAULT_PLAN = {
         { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 3, reps: 2, pctLo: 0.75, pctHi: 0.8,
           note: "Back-off doubles after the singles. Crisp and fast — this is where the reps are." },
         ...PAUSE_OR_SPEED,
+        { ex: "SLC", group: "Accessory", load: "medium", sets: 3, reps: "10–12", pctLo: 0.65, pctHi: 0.72,
+          note: "Seated leg curl. Lying is fine too. Slow on the way back." },
       ],
     },
     {
