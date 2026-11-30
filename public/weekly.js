@@ -25,13 +25,13 @@
 //              back-off doubles — and one
 //              of two squat options: a pause front squat, or speed work (a
 //              fast squat and box jumps).
-//   Thursday   rest.
+//   Thursday   rest: stretching.
 //   Friday     heavy snatch again, as Monday — three doubles, two singles,
 //              then three back-off doubles — and the heavy front squat, two
 //              doubles and back-off sets of four.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
 //              pull-ups, both at medium.
-//   Sunday     rest.
+//   Sunday     rest: stretching.
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
 // the clean's on clean & jerk days, and both on Tuesday, whose drills are the
@@ -208,6 +208,7 @@ const DEFAULT_PLAN = {
       name: "Thursday",
       rest: true,
       title: "Rest",
+      note: "Stretch: work through the Stretches list below, 20–30 minutes.",
       slots: [],
     },
     {
@@ -242,6 +243,7 @@ const DEFAULT_PLAN = {
       name: "Sunday",
       rest: true,
       title: "Rest",
+      note: "Stretch: work through the Stretches list below, 20–30 minutes.",
       slots: [],
     },
   ],
@@ -1034,7 +1036,7 @@ function renderDay(day, dayIndex) {
   const totals = dayTotals(day);
   const isRest = Boolean(day.rest) || (day.slots || []).length === 0;
   const meta = isRest
-    ? "no lifting"
+    ? day.note ? "no lifting · stretch" : "no lifting"
     : `${totals.sets} sets · ${round1(totals.wfu)} fatigue units` +
       (state.fatigueV2 ? ` · v2 ${round1(totals.wfuV2)}` : "");
 
@@ -1064,6 +1066,7 @@ function renderDay(day, dayIndex) {
       </div>
       ${focusStrip(day)}
     </summary>
+    ${day.note && !state.editing ? `<p class="plan-slot-note" style="margin:0.6rem 0.75rem 0.4rem">${escapeHtml(day.note)}</p>` : ""}
     ${table}
     ${cardioBlock(day, dayIndex)}
     ${editControls}
