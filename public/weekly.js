@@ -35,7 +35,8 @@
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
 // the clean's on clean & jerk days, and both on Tuesday, whose drills are the
-// only bar work of the day. Light drills first warm up the positions the
+// only bar work of the day. Monday's always include the drop snatch and the
+// snatch balance, paused in the catch. Light drills first warm up the positions the
 // heavy work needs, and on Tuesday they come before the pulling tires the
 // grip and the back.
 //
@@ -75,6 +76,16 @@ const SNATCH_TECHNIQUE = [
   { ex: "OHSQ", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.55, pctHi: 0.7, ref: "S",
     note: "Pause three seconds in the bottom on alternate sessions." },
 ];
+// Monday's drills lead with the drop snatch and the snatch balance, both
+// paused in the catch: those two are always done, and any third drill comes
+// from the rest of the menu.
+const MONDAY_SNATCH_TECHNIQUE = [
+  { ex: "DropSnatch", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "S",
+    note: "Priority on Monday — always do this one. Two-second pause in the catch." },
+  { ex: "SB", group: "Snatch", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "S",
+    note: "Priority on Monday — always do this one. Drive under, don't press out; two-second pause in the catch." },
+  ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "DropSnatch" && slot.ex !== "SB"),
+];
 const CLEAN_TECHNIQUE = [
   { ex: "MC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "CJ" },
   { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ" },
@@ -112,7 +123,7 @@ const DEFAULT_PLAN = {
       name: "Monday",
       title: "Snatch technique · heavy snatch · heavy back squat",
       slots: [
-        ...SNATCH_TECHNIQUE,
+        ...MONDAY_SNATCH_TECHNIQUE,
         { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
           note: "Three doubles, then the singles." },
         { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
