@@ -173,7 +173,7 @@ const PAUSE_OR_SPEED = [
     note: "Option two, after the fast squats. Step down, don't jump down." },
 ];
 
-const REST_DAY_NOTE = "Stretch: work through the Stretches list below, 20–30 minutes.";
+const REST_DAY_NOTE = "Stretch: work through the Stretches list above, 20–30 minutes.";
 
 const DEFAULT_PLAN = {
   version: 1,
