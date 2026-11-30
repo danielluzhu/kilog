@@ -33,7 +33,7 @@
 // cleans, catch work and bodybuilding between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
 // before it, so tired triceps and grip never meet a heavy jerk. The row goes
-// with it, after the pull-ups. Friday runs both Olympic lifts at medium, the week's
+// with it, after the pull-ups, and a second row closes Monday. Friday runs both Olympic lifts at medium, the week's
 // one jerk from the rack, the heavy back squat and core; Saturday is the medium pull-up and dip,
 // bodybuilding and the run, and Sunday is off. There are no
 // pulls or deadlifts: the lifts themselves are the pulling, and Monday's
@@ -105,7 +105,7 @@ const DEFAULT_PLAN = {
   days: [
     {
       name: "Monday",
-      title: "Heavy snatch · overhead squat · heavy back squat · medium press · snatch technique",
+      title: "Heavy snatch · overhead squat · heavy back squat · medium press · snatch technique · row",
       slots: [
         { ex: "S", group: "Snatch", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9,
           note: "Two misses at the same weight ends the exercise for the day." },
@@ -117,6 +117,8 @@ const DEFAULT_PLAN = {
         { ex: "SP", group: "Press", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.78,
           note: "Strict press. Here rather than Tuesday, so the shoulders get 48 hours before the jerk." },
         ...SNATCH_TECHNIQUE,
+        { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
+          note: "Last, after the technique, so the back is never tired for a snatch. Flat back, bar to the lower ribs." },
       ],
     },
     {
