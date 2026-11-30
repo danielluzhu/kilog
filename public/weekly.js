@@ -324,7 +324,7 @@ const GOAL_FOCUSES = ["Snatch", "Clean & Jerk", "Squat", "Pull-up", "Dip"];
 // clean & jerk's row, inline with the lift it's half of. Push is dropped
 // outright: the pressing is already on the Press row, and a second row of the
 // same marks is noise, not information. It still counts everywhere else on
-// the page. Hinge gets its own row, under Squat: the RDL and the leg curls
+// the page. Hinge gets its own row, under Squat: the leg curls
 // show nowhere else.
 // Core work and the stretching days share the accessories' row, the last
 // one: support work, read in one line.
