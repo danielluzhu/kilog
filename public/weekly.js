@@ -1137,6 +1137,14 @@ function renderGrid() {
         }
         continue;
       }
+      // One lift on one day is one workout, however many slots its sets are
+      // split across (doubles, singles, back-offs): one mark, coloured by the
+      // heaviest of them.
+      const same = row.cells[i].find((c) => !c.menu && !c.cardio && c.ex === slot.ex);
+      if (same) {
+        if ((LOAD_RANK[slot.load] ?? 9) < (LOAD_RANK[same.load] ?? 9)) same.load = slot.load;
+        continue;
+      }
       row.cells[i].push({ ex: slot.ex, load: slot.load, focus });
     }
     if (day.cardio) {
