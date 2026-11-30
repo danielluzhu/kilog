@@ -32,7 +32,7 @@
 //              doubles and back-off sets of four, then carries and the
 //              Pallof press.
 //   Saturday   clean & jerk variations (pick one, five sets), dips and
-//              pull-ups, both at medium, then the Romanian deadlift.
+//              pull-ups, both at medium, then leg curls.
 //   Sunday     rest: stretching.
 //
 // Every training day opens on technique drills: the snatch's on snatch days,
@@ -258,8 +258,8 @@ const DEFAULT_PLAN = {
           note: "After the jerks, never before them." },
         { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: "5–8", pctLo: 0.7, pctHi: 0.78,
           note: "Weighted, two reps short of failure." },
-        { ex: "RDL", group: "Accessory", load: "medium", sets: 3, reps: "6–8", pctLo: 0.6, pctHi: 0.7,
-          note: "After the pull-ups. Soft knees, bar down the thighs to mid-shin; hamstrings, not the low back." },
+        { ex: "SLC", group: "Accessory", load: "medium", sets: 3, reps: "10–12", pctLo: 0.65, pctHi: 0.72,
+          note: "After the pull-ups. Seated leg curl. Lying is fine too. Slow on the way back." },
       ],
     },
     {
