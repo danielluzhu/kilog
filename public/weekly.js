@@ -38,7 +38,7 @@
 // only bar work of the day. Monday's always include the drop snatch and the
 // snatch balance, paused in the catch; Tuesday's the press in squat and the
 // overhead squat, paused in the bottom; Wednesday's the tall clean and the
-// tall jerk. Light drills first warm up the positions the
+// tall jerk; Friday's the hip snatch. Light drills first warm up the positions the
 // heavy work needs, and on Tuesday they come before the pulling tires the
 // grip and the back.
 //
@@ -97,6 +97,14 @@ const TUESDAY_SNATCH_TECHNIQUE = [
   { ex: "OHSQ", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
     note: "Priority on Tuesday — always do this one. Three-second pause in the bottom of every rep." },
   ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "OHSQ"),
+];
+// Friday's drills lead with the hip snatch: the finish and the turnover from
+// the power position, before the heavy snatch. It's always done; the rest of
+// the menu stays optional.
+const FRIDAY_SNATCH_TECHNIQUE = [
+  { ex: "HipS", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
+    note: "Priority on Friday — always do this one. Bar in the crease of the hip, vertical torso; finish up, then pull under fast." },
+  ...SNATCH_TECHNIQUE,
 ];
 const CLEAN_TECHNIQUE = [
   { ex: "MC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "CJ" },
@@ -195,7 +203,7 @@ const DEFAULT_PLAN = {
       name: "Friday",
       title: "Snatch technique · heavy snatch · heavy front squat",
       slots: [
-        ...SNATCH_TECHNIQUE,
+        ...FRIDAY_SNATCH_TECHNIQUE,
         { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
           note: "Three doubles, then the singles." },
         { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
@@ -392,6 +400,7 @@ const PLAN_ONLY_NAMES = {
   MS: "Muscle Snatch",
   MC: "Muscle Clean",
   TJ: "Tall Jerk",
+  HipS: "Hip Snatch",
   FRM: "Front Rack Mobility",
   DeadBug: "Dead Bug",
   HollowHold: "Hollow Hold",
