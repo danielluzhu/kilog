@@ -83,9 +83,9 @@ const SNATCH_TECHNIQUE = [
 // paused in the catch: those two are always done, and any third drill comes
 // from the rest of the menu.
 const MONDAY_SNATCH_TECHNIQUE = [
-  { ex: "DropSnatch", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "S",
+  { ex: "DropSnatch", group: "Snatch", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "S",
     note: "Priority on Monday — always do this one. Two-second pause in the catch." },
-  { ex: "SB", group: "Snatch", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "S",
+  { ex: "SB", group: "Snatch", load: "technique", priority: true, sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "S",
     note: "Priority on Monday — always do this one. Drive under, don't press out; two-second pause in the catch." },
   ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "DropSnatch" && slot.ex !== "SB"),
 ];
@@ -93,9 +93,9 @@ const MONDAY_SNATCH_TECHNIQUE = [
 // squat paused in the bottom: the receiving position, built without a snatch
 // in front of it. Those two are always done; the rest stay optional.
 const TUESDAY_SNATCH_TECHNIQUE = [
-  { ex: "PiSq", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "S",
+  { ex: "PiSq", group: "Snatch", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "S",
     note: "Priority on Tuesday — always do this one. Snatch grip, sit in the bottom and press; stay down the whole set." },
-  { ex: "OHSQ", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
+  { ex: "OHSQ", group: "Snatch", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
     note: "Priority on Tuesday — always do this one. Three-second pause in the bottom of every rep." },
   ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "OHSQ"),
 ];
@@ -103,7 +103,7 @@ const TUESDAY_SNATCH_TECHNIQUE = [
 // the power position, before the heavy snatch. It's always done; the rest of
 // the menu stays optional.
 const FRIDAY_SNATCH_TECHNIQUE = [
-  { ex: "HipS", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
+  { ex: "HipS", group: "Snatch", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
     note: "Priority on Friday — always do this one. Bar in the crease of the hip, vertical torso; finish up, then pull under fast." },
   ...SNATCH_TECHNIQUE,
 ];
@@ -132,9 +132,9 @@ const CLEAN_VARIATIONS = [
 // under the bar on both halves of the lift, before the heavy clean & jerk.
 // Those two are always done; the rest stay optional.
 const WEDNESDAY_CLEAN_TECHNIQUE = [
-  { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
+  { ex: "TC", group: "Clean & Jerk", load: "technique", priority: true, sets: 2, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
     note: "Priority on Wednesday — always do this one. Start tall on the toes; pull under, fast elbows." },
-  { ex: "TJ", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "CJ",
+  { ex: "TJ", group: "Clean & Jerk", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "CJ",
     note: "Priority on Wednesday — always do this one. Start tall in the rack, no dip; punch under into the split." },
   ...CLEAN_TECHNIQUE.filter((slot) => slot.ex !== "TC"),
 ];
@@ -142,9 +142,9 @@ const WEDNESDAY_CLEAN_TECHNIQUE = [
 // dip and the split held still, ahead of the day's clean & jerk variation.
 // Those two are always done; the clean drills stay optional.
 const SATURDAY_CLEAN_TECHNIQUE = [
-  { ex: "PDJ", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
+  { ex: "PDJ", group: "Clean & Jerk", load: "technique", priority: true, sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
     note: "Priority on Saturday — always do this one. Two-second pause in the bottom of the dip, torso upright, then drive." },
-  { ex: "JRec", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
+  { ex: "JRec", group: "Clean & Jerk", load: "technique", priority: true, sets: 2, reps: 3, pctLo: 0.55, pctHi: 0.7, ref: "CJ",
     note: "Priority on Saturday — always do this one. Bar locked out in the split, hold two seconds; front foot back first, then the back foot up." },
   ...CLEAN_TECHNIQUE,
 ];
@@ -863,9 +863,13 @@ function slotRowRead(slot) {
     .join(" · ");
   return `<tr>
     <td class="plan-col-name">
-      <a class="exercise-link" href="/lapse.html?exercise=${encodeURIComponent(slot.ex)}">${escapeHtml(
+      <a class="exercise-link" href="/lapse.html?exercise=${encodeURIComponent(slot.ex)}">${
+        // A priority drill is one picked to fix a weakness: bold, so it's
+        // the first thing read in the technique block.
+        slot.priority ? "<strong>" : ""
+      }${escapeHtml(
         menuOf(slot) === "core" ? nameOf(slot.ex) || slot.ex : labelOf(slot.ex)
-      )}</a>
+      )}${slot.priority ? "</strong>" : ""}</a>
       ${slot.level ? levelBadge(slot.level) : loadBadge(slot.load)}
       <div class="plan-slot-note">${escapeHtml(detail)}</div>
     </td>
@@ -1012,7 +1016,10 @@ function readTables(day, dayIndex) {
         <span class="plan-menu-list">${options
           // Drills read by their codes, as they're logged; core by name, since
           // most of it has no code worth knowing.
-          .map((t) => escapeHtml(menu === "core" ? nameOf(t.ex) || t.ex : t.ex))
+          .map((t) => {
+            const label = escapeHtml(menu === "core" ? nameOf(t.ex) || t.ex : t.ex);
+            return t.priority ? `<strong>${label}</strong>` : label;
+          })
           .join(" · ")}</span>
         <span class="plan-menu-sets">~${menuBlockSets(menu)} sets</span></summary>
       ${m.note ? `<p class="plan-slot-note" style="margin:0.6rem 0.75rem 0.4rem">${escapeHtml(m.note)}</p>` : ""}
