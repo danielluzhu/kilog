@@ -37,7 +37,8 @@
 // the clean's on clean & jerk days, and both on Tuesday, whose drills are the
 // only bar work of the day. Monday's always include the drop snatch and the
 // snatch balance, paused in the catch; Tuesday's the press in squat and the
-// overhead squat, paused in the bottom. Light drills first warm up the positions the
+// overhead squat, paused in the bottom; Wednesday's the tall clean and the
+// tall jerk. Light drills first warm up the positions the
 // heavy work needs, and on Tuesday they come before the pulling tires the
 // grip and the back.
 //
@@ -118,6 +119,16 @@ const CLEAN_VARIATIONS = [
   { ex: "C+J", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: "1+2", pctLo: 0.68, pctHi: 0.78, ref: "CJ",
     note: "One clean, then two jerks." },
 ];
+// Wednesday's clean drills lead with the tall clean and the tall jerk: speed
+// under the bar on both halves of the lift, before the heavy clean & jerk.
+// Those two are always done; the rest stay optional.
+const WEDNESDAY_CLEAN_TECHNIQUE = [
+  { ex: "TC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
+    note: "Priority on Wednesday — always do this one. Start tall on the toes; pull under, fast elbows." },
+  { ex: "TJ", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "CJ",
+    note: "Priority on Wednesday — always do this one. Start tall in the rack, no dip; punch under into the split." },
+  ...CLEAN_TECHNIQUE.filter((slot) => slot.ex !== "TC"),
+];
 const PAUSE_OR_SPEED = [
   { ex: "PFSQ", group: "Squat", menu: "speed", load: "medium", sets: 3, reps: 3, pctLo: 0.68, pctHi: 0.75, ref: "FSQ",
     note: "Option one. Two-second pause in the bottom, off the front squat's max." },
@@ -164,7 +175,7 @@ const DEFAULT_PLAN = {
       name: "Wednesday",
       title: "Clean technique · heavy clean & jerk · pause front squat or speed",
       slots: [
-        ...CLEAN_TECHNIQUE,
+        ...WEDNESDAY_CLEAN_TECHNIQUE,
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 2, reps: 2, pctLo: 0.78, pctHi: 0.85,
           note: "Two doubles, then the singles." },
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 3, reps: 1, pctLo: 0.87, pctHi: 0.93,
@@ -380,6 +391,7 @@ const PLAN_ONLY_NAMES = {
   BB: "Bodybuilding",
   MS: "Muscle Snatch",
   MC: "Muscle Clean",
+  TJ: "Tall Jerk",
   FRM: "Front Rack Mobility",
   DeadBug: "Dead Bug",
   HollowHold: "Hollow Hold",
