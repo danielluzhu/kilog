@@ -325,7 +325,7 @@ const GOAL_FOCUSES = ["Snatch", "Clean & Jerk", "Squat", "Pull-up", "Dip"];
 // clean & jerk's row, inline with the lift it's half of. Push is dropped
 // outright: the pressing is already on the Press row, and a second row of the
 // same marks is noise, not information. It still counts everywhere else on
-// the page. Hinge gets its own row, after Pulls: the RDL and the leg curls
+// the page. Hinge gets its own row, under Squat: the RDL and the leg curls
 // show nowhere else.
 const GRID_ROW_ALIASES = { "Pull-up": "Pulls", Dip: "Press", Jerk: "Clean & Jerk" };
 // Exercises that train a lift (and count toward it) but are drawn in another
@@ -340,7 +340,12 @@ const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pul
 
 // Grid row order: the goal movements lead, then the named support blocks,
 // then everything else by how much of the week it takes up.
-const FOCUS_ORDER = [...new Set([...GOAL_FOCUSES, "Jerk", "Press", "Pulls", "Hinge"].map(gridRowFor))];
+// Hinge sits right under Squat: the legs' two patterns, read together.
+const FOCUS_ORDER = [
+  ...new Set(
+    [...GOAL_FOCUSES.flatMap((f) => (f === "Squat" ? [f, "Hinge"] : [f])), "Jerk", "Press", "Pulls"].map(gridRowFor)
+  ),
+];
 
 const RECENT_WINDOW_DAYS = 120;
 const ACTUAL_WINDOW_DAYS = 28;
