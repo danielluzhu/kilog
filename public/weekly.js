@@ -322,15 +322,16 @@ const GOAL_FOCUSES = ["Snatch", "Clean & Jerk", "Squat", "Pull-up", "Dip"];
 //
 // The pull-up sits with the other pulling (rows, deadlifts, the high pulls)
 // and the dip with the other pressing. The jerk from the rack sits in the
-// clean & jerk's row, inline with the lift it's half of. Push and Hinge are
-// dropped outright: the pressing is already on the Press row, and the hinging
-// on the Pulls and Squat rows — a second row of the same marks is noise, not
-// information. Both still count everywhere else on the page.
+// clean & jerk's row, inline with the lift it's half of. Push is dropped
+// outright: the pressing is already on the Press row, and a second row of the
+// same marks is noise, not information. It still counts everywhere else on
+// the page. Hinge gets its own row, after Pulls: the RDL and the leg curls
+// show nowhere else.
 const GRID_ROW_ALIASES = { "Pull-up": "Pulls", Dip: "Press", Jerk: "Clean & Jerk" };
 // Exercises that train a lift (and count toward it) but are drawn in another
 // row: the snatch pull and the clean high pull are pulls, whatever they're for.
 const GRID_ROW_BY_EXERCISE = { SRP: "Pulls", CHP: "Pulls" };
-const GRID_HIDDEN_FOCUSES = new Set(["Push", "Hinge"]);
+const GRID_HIDDEN_FOCUSES = new Set(["Push"]);
 const gridRowFor = (focus) => GRID_ROW_ALIASES[focus] || focus;
 const GRID_TECHNIQUE_LABELS = { Snatch: "S", "Clean & Jerk": "CJ" };
 // On a phone the whole week has to fit across, so the row names shorten to
@@ -339,7 +340,7 @@ const GRID_SHORT_NAMES = { Snatch: "Sn", "Clean & Jerk": "C&J", Squat: "Sq", Pul
 
 // Grid row order: the goal movements lead, then the named support blocks,
 // then everything else by how much of the week it takes up.
-const FOCUS_ORDER = [...new Set([...GOAL_FOCUSES, "Jerk", "Press", "Pulls"].map(gridRowFor))];
+const FOCUS_ORDER = [...new Set([...GOAL_FOCUSES, "Jerk", "Press", "Pulls", "Hinge"].map(gridRowFor))];
 
 const RECENT_WINDOW_DAYS = 120;
 const ACTUAL_WINDOW_DAYS = 28;
