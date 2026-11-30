@@ -15,44 +15,36 @@
 
 // ---------- the default routine ----------
 //
-// Six training days and one rest day, built around two priorities:
+// Five training days and two rest days (Thursday and Sunday):
 //
-//   Primary   snatch, clean & jerk — each gets a heavy day of its own, a
-//             shared medium day on Friday, and a light day from the hang
-//             (Tuesday's hang clean, Thursday's hang snatch). Tuesday is also
-//             the catch day — tall clean, tall snatch, snatch balance and a
-//             light overhead squat — and Thursday carries the clean drills,
-//             with both on Saturday. The heavy days also close on
-//             that lift's technique drills. Every technique session is the
-//             full drill list for its lift (SNATCH_TECHNIQUE, CLEAN_TECHNIQUE).
-//   Secondary weighted pull-up, weighted dip — one heavy day together on
-//             Thursday, and a medium day on Saturday.
+//   Monday     heavy snatch — three doubles, then two singles — and the heavy
+//              back squat, two doubles and back-off sets of three to five.
+//   Tuesday    upper body: pull-ups, dips and rows. No legs, no bar overhead.
+//   Wednesday  heavy clean & jerk — two doubles, then three singles — and one
+//              of two squat options: a pause front squat, or speed work (a
+//              fast squat and box jumps).
+//   Thursday   rest.
+//   Friday     snatch variations (pick one, five sets) and the heavy front
+//              squat, two doubles and back-off sets of four.
+//   Saturday   clean & jerk variations (pick one, five sets), dips and
+//              pull-ups, both at medium.
+//   Sunday     rest.
 //
-// Snatch and back squat are heavy Monday, with the medium strict press after
-// them, and clean & jerk Wednesday, with an easy Tuesday of light hang
-// cleans, catch work and bodybuilding between them. Thursday is
-// the heavy pull-up and dip — after the clean & jerk rather than the day
-// before it, so tired triceps and grip never meet a heavy jerk. The row goes
-// with it, after the pull-ups, and a second row closes Monday. Friday runs both Olympic lifts at medium, the week's
-// one jerk from the rack, the heavy back squat and core; Saturday is the medium pull-up and dip,
-// bodybuilding and the run, and Sunday is off. There are no
-// pulls or deadlifts: the lifts themselves are the pulling, and Monday's
-// overhead squat works the snatch's receiving position instead.
+// Every training day opens on technique drills: the snatch's on snatch days,
+// the clean's on clean & jerk days, and both on Tuesday, whose drills are the
+// only bar work of the day. Light drills first warm up the positions the
+// heavy work needs, and on Tuesday they come before the pulling tires the
+// grip and the back.
 //
-// Tuesday and Thursday cost the legs little. Wednesday's front squat volume and
-// Friday's heavy back squat are what they carry in the back half of the
-// week, with only an easy run on Saturday before the rest day.
+// The pull-up and dip go heavy on Tuesday, the day after the snatch and the
+// day before the clean & jerk — a set of dips the day before a heavy jerk is
+// the one cost here, kept to medium (three sets of five or six). Saturday's
+// medium pull-ups and dips come after the clean & jerk variations, so tired
+// triceps never meet that day's jerks.
 //
-// The squat is the one movement carrying two heavy days, both back squats
-// (Monday and Friday), each a top set and back-off sets, with the front
-// squat's volume day medium between them on Wednesday, after the cleans —
-// about 60% of the week's squat reps on the back squat (32 of 52), 40% on the
-// front. Two heavy squat days would normally cost the snatch and the
-// clean & jerk their third exposure; the light hang days on Tuesday and
-// Thursday are what buy it back, at a weight light enough to cost little. The three squat days land two days apart each and the
-// weekend squats nothing, so the longest gap in the rotation is the one that
-// runs into the rest day — Friday's back squat to Monday's, a
-// full three days.
+// The squat has three days: a heavy back squat Monday, a light-to-medium
+// pause or speed day Wednesday, and a heavy front squat Friday. Thursday's
+// rest is what lets Friday go heavy two days after Wednesday's cleans.
 //
 // Every slot's `group` is what the week grid and the day strips are built
 // from — two slots sharing a group are two exposures of the same movement.
@@ -82,24 +74,33 @@ const CLEAN_TECHNIQUE = [
     note: "One clean, stand, then two front squats." },
 ];
 
-// Core work is a menu too: three to five of these, two or three sets each,
-// marked by how hard the movement is rather than by a percentage. Friday
-// carries it, after the squats — Saturday's light legs and Sunday off give
-// the trunk two days before Monday's snatch and back squat.
-const CORE_WORK = [
-  { ex: "BE", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "10–12",
-    note: "Unloaded, or hug a light plate. Squeeze the glutes at the top; don't hyperextend." },
-  { ex: "DeadBug", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "8/side",
-    note: "Low back pinned to the floor the whole time." },
-  { ex: "HollowHold", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "20–30 s",
-    note: "The position the jerk and the snatch receive in." },
-  { ex: "SidePlank", group: "Core", menu: "core", level: "moderate", load: "light", sets: 3, reps: "30–45 s/side" },
-  { ex: "AbWheel", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 8,
-    note: "Only as far out as the back stays flat." },
-  { ex: "LL", group: "Core", menu: "core", level: "hard", load: "light", sets: 3, reps: 10,
-    note: "Hanging, legs straight, no swing." },
-  { ex: "FacePull", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: 15,
-    note: "Cable or band at forehead height. Pull to the face, elbows high, finish with the thumbs pointing back." },
+// "Pick one" menus: a variation of the competition lift, done for five sets,
+// and Wednesday's squat, which is either a pause front squat or speed work.
+const SNATCH_VARIATIONS = [
+  { ex: "HS", group: "Snatch", menu: "variation", load: "medium", sets: 5, reps: 2, pctLo: 0.72, pctHi: 0.8, ref: "S",
+    note: "From the knee or above. Same finish as the full lift." },
+  { ex: "BS", group: "Snatch", menu: "variation", load: "medium", sets: 5, reps: 2, pctLo: 0.75, pctHi: 0.82, ref: "S",
+    note: "Blocks at the knee. Patient off the blocks, fast through the hip." },
+  { ex: "SN+OHSQ", group: "Snatch", menu: "variation", load: "medium", sets: 5, reps: "1+2", pctLo: 0.65, pctHi: 0.75, ref: "S",
+    note: "One snatch, then two overhead squats out of the catch." },
+];
+const CLEAN_VARIATIONS = [
+  { ex: "hcJ", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: 1, pctLo: 0.72, pctHi: 0.82, ref: "CJ",
+    note: "Hang clean from the knee, then the jerk." },
+  { ex: "HC", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: 2, pctLo: 0.72, pctHi: 0.8, ref: "CJ",
+    note: "From the knee. Fast elbows." },
+  { ex: "J", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
+    note: "From the rack or blocks. Same dip and drive every rep." },
+  { ex: "C+J", group: "Clean & Jerk", menu: "variation", load: "medium", sets: 5, reps: "1+2", pctLo: 0.68, pctHi: 0.78, ref: "CJ",
+    note: "One clean, then two jerks." },
+];
+const PAUSE_OR_SPEED = [
+  { ex: "PFSQ", group: "Squat", menu: "speed", load: "medium", sets: 3, reps: 3, pctLo: 0.68, pctHi: 0.75, ref: "FSQ",
+    note: "Option one. Two-second pause in the bottom, off the front squat's max." },
+  { ex: "(Fast)SQ", group: "Squat", menu: "speed", load: "light", sets: 5, reps: 2, pctLo: 0.5, pctHi: 0.6, ref: "SQ",
+    note: "Option two, with the box jumps. As fast out of the hole as the bar will go." },
+  { ex: "BJ", group: "Squat", menu: "speed", load: "light", sets: 3, reps: 3,
+    note: "Option two, after the fast squats. Step down, don't jump down." },
 ];
 
 const DEFAULT_PLAN = {
@@ -107,104 +108,72 @@ const DEFAULT_PLAN = {
   days: [
     {
       name: "Monday",
-      title: "Heavy snatch · overhead squat · heavy back squat · medium press · snatch technique · row",
+      title: "Snatch technique · heavy snatch · heavy back squat",
       slots: [
-        { ex: "S", group: "Snatch", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9,
-          note: "Two misses at the same weight ends the exercise for the day." },
-        { ex: "OHSQ", group: "Snatch", load: "medium", sets: 4, reps: 3, pctLo: 0.75, pctHi: 0.85,
-          note: "Off its own max, not the snatch's — it's the weaker lift. Snatch grip, full depth, a one-second pause in the bottom." },
-        { ex: "SQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
-        { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 4, pctLo: 0.75, pctHi: 0.78,
-          note: "Back-off sets. If the chest drops by the fourth rep, take 5% off." },
-        { ex: "SP", group: "Press", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.78,
-          note: "Strict press. Here rather than Tuesday, so the shoulders get 48 hours before the jerk." },
         ...SNATCH_TECHNIQUE,
-        { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
-          note: "Last, after the technique, so the back is never tired for a snatch. Flat back, bar to the lower ribs." },
+        { ex: "S", group: "Snatch", load: "heavy", sets: 3, reps: 2, pctLo: 0.8, pctHi: 0.85,
+          note: "Three doubles, then the singles." },
+        { ex: "S", group: "Snatch", load: "heavy", sets: 2, reps: 1, pctLo: 0.87, pctHi: 0.93,
+          note: "Two singles. Two misses at the same weight ends the snatch for the day." },
+        { ex: "SQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "SQ", group: "Squat", load: "medium", sets: 3, reps: "3–5", pctLo: 0.75, pctHi: 0.8,
+          note: "Back-off sets. Five reps when it moves well, three when it doesn't." },
       ],
     },
     {
       name: "Tuesday",
-      title: "Light hang clean · catch work · bodybuilding",
+      title: "Technique · heavy pull-up · dip · row",
       slots: [
-        { ex: "HC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "CJ",
-          note: "From the knee. Six crisp reps of the second pull and the turnover, then done — Wednesday is the heavy one." },
-        { ex: "TC", group: "Clean & Jerk", load: "light", sets: 3, reps: 2, pctLo: 0.45, pctHi: 0.55, ref: "CJ",
-          note: "Catch work: no dip, feet out, elbows round fast. Meet the bar, don't wait for it." },
-        { ex: "TS", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.4, pctHi: 0.55, ref: "S",
-          note: "Catch work: pull yourself under, lock out at the bottom." },
-        { ex: "SB", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.6, pctHi: 0.75, ref: "S",
-          note: "Catch work: drive under, don't press out. Land in the squat, not above it." },
-        { ex: "OHSQ", group: "Snatch", load: "light", sets: 3, reps: 3, pctLo: 0.65, pctHi: 0.72,
-          note: "Off its own max — lighter than Monday's. Two-second pause in the bottom, bar over the back of the neck." },
-        { ex: "BB", group: "Pulls", load: "light", sets: 3, reps: 8,
-          note: "Pulling bodybuilding — curls, rear delts. Nothing to failure." },
-        { ex: "BB", group: "Press", load: "light", sets: 3, reps: 8,
-          note: "Pressing bodybuilding — side raises, triceps. Nothing to failure." },
+        ...SNATCH_TECHNIQUE,
+        ...CLEAN_TECHNIQUE,
+        { ex: "PLU", group: "Pull-up", load: "heavy", sets: 4, reps: "4–6", pctLo: 0.8, pctHi: 0.86,
+          note: "Dead hang to chin over the bar, no kip." },
+        { ex: "D", group: "Dip", load: "medium", sets: 3, reps: "5–6", pctLo: 0.75, pctHi: 0.82,
+          note: "Full depth. Kept to medium: the heavy jerk is tomorrow." },
+        { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: "8–10", pctLo: 0.6, pctHi: 0.68,
+          note: "After the pull-ups. Flat back, bar to the lower ribs." },
       ],
     },
     {
       name: "Wednesday",
-      title: "Heavy clean & jerk · clean doubles · front squat volume · clean technique · hamstrings",
+      title: "Clean technique · heavy clean & jerk · pause front squat or speed",
       slots: [
-        { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
-          note: "Stop on the second miss." },
-        { ex: "C", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
-          note: "Clean only — the clean is what limits the clean & jerk. Off the clean & jerk's max; every rep caught in the same spot." },
-        { ex: "FSQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
-          note: "The week's front squat volume, in the rack the cleans just used. If the clean & jerk ran long, drop to 3×5." },
         ...CLEAN_TECHNIQUE,
-        { ex: "SLC", group: "Accessory", load: "light", sets: 3, reps: 10,
-          note: "Hamstrings — the week has no deadlift or pull. Two reps short of failure; a lying or Nordic curl does the same job." },
+        { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 2, reps: 2, pctLo: 0.78, pctHi: 0.85,
+          note: "Two doubles, then the singles." },
+        { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 3, reps: 1, pctLo: 0.87, pctHi: 0.93,
+          note: "Three singles. Stop on the second miss." },
+        ...PAUSE_OR_SPEED,
       ],
     },
     {
       name: "Thursday",
-      title: "Light hang snatch · clean technique · heavy pull-up + dip · row",
-      slots: [
-        { ex: "HS", group: "Snatch", load: "light", sets: 3, reps: 2, pctLo: 0.65, pctHi: 0.7, ref: "S",
-          note: "From the knee, before the pull-ups while the grip is fresh." },
-        ...CLEAN_TECHNIQUE,
-        { ex: "PLU", group: "Pull-up", load: "heavy", sets: 4, reps: 4, pctLo: 0.84, pctHi: 0.88,
-          note: "Dead hang to chin over the bar, no kip." },
-        { ex: "D", group: "Dip", load: "heavy", sets: 4, reps: 4, pctLo: 0.84, pctHi: 0.88,
-          note: "Full depth, controlled turnaround." },
-        { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: 8, pctLo: 0.6, pctHi: 0.68,
-          note: "After the pull-ups, so it never takes anything out of them." },
-      ],
+      rest: true,
+      title: "Rest",
+      slots: [],
     },
     {
       name: "Friday",
-      title: "Medium Olympic lifts · jerk · heavy back squat · core",
+      title: "Snatch technique · snatch variation · heavy front squat",
       slots: [
-        { ex: "S", group: "Snatch", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.82,
-          note: "Speed under the bar, not another top end." },
-        { ex: "CJ", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.72, pctHi: 0.8,
-          note: "Both halves, every rep." },
-        { ex: "J", group: "Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
-          note: "From the rack or blocks — the week's only jerk on its own. Off the clean & jerk's max; same dip and drive every rep." },
-        { ex: "SQ", group: "Squat", load: "heavy", sets: 3, reps: 2, pctLo: 0.85, pctHi: 0.9 },
-        { ex: "SQ", group: "Squat", load: "medium", sets: 2, reps: 3, pctLo: 0.78, pctHi: 0.82,
-          note: "Back-off sets." },
-        ...CORE_WORK,
+        ...SNATCH_TECHNIQUE,
+        ...SNATCH_VARIATIONS,
+        { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "FSQ", group: "Squat", load: "medium", sets: 3, reps: 4, pctLo: 0.75, pctHi: 0.8,
+          note: "Back-off sets: two or three. Stop at two if the chest starts to drop." },
       ],
     },
     {
       name: "Saturday",
-      title: "Olympic technique · medium pull-up + dip · bodybuilding · run",
+      title: "Clean technique · clean & jerk variation · dip · pull-up",
       slots: [
-        ...SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
-        { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8,
+        ...CLEAN_VARIATIONS,
+        { ex: "D", group: "Dip", load: "medium", sets: 3, reps: "6–8", pctLo: 0.72, pctHi: 0.8,
+          note: "After the jerks, never before them." },
+        { ex: "PLU", group: "Pull-up", load: "medium", sets: 4, reps: "5–8", pctLo: 0.7, pctHi: 0.78,
           note: "Weighted, two reps short of failure." },
-        { ex: "D", group: "Dip", load: "medium", sets: 4, reps: 5, pctLo: 0.72, pctHi: 0.8 },
-        { ex: "BB", group: "Pulls", load: "medium", sets: 3, reps: 8,
-          note: "Pulling bodybuilding — curls, rows, rear delts, whatever's free." },
-        { ex: "BB", group: "Press", load: "medium", sets: 3, reps: 8,
-          note: "Pressing bodybuilding — triceps, flyes, raises, whatever's free." },
-        { ex: "TCPD", group: "Accessory", load: "light", sets: 3, reps: 12 },
       ],
-      cardio: { activity: "Run", load: "light", detail: "25-35 min easy" },
     },
     {
       name: "Sunday",
@@ -402,10 +371,17 @@ function scaledSets(slot) {
 // Menus: blocks of options to pick from rather than lists to work through.
 // Each is projected at the middle of its pick — technique two or three drills
 // at two or three sets (six sets), core three to five exercises at two or
-// three sets (ten) — and scaled by the week type like everything else.
+// three sets (ten), a variation one exercise at five sets, and the pause or
+// speed squat five sets either way — and scaled by the week type like
+// everything else.
 const MENUS = {
   technique: { label: "Technique", pick: "2–3", sets: "2–3", projectedSets: 6 },
   core: { label: "Core", pick: "3–5", sets: "2–3", projectedSets: 10 },
+  // Pick one and do all five sets of it. The grid marks it as the lift's
+  // own code plus "var", so it reads as that lift's medium day.
+  variation: { label: "Variation", pick: "1", sets: "5", projectedSets: 5, gridSuffix: " var", ownSets: true },
+  // The pause front squat, or the fast squat and box jumps together.
+  speed: { label: "Pause or speed", pick: "1", sets: "3–5", projectedSets: 5, gridLabel: "Pause/speed", ownSets: true },
 };
 
 function menuOf(slot) {
@@ -550,6 +526,9 @@ function plannedReps(slot) {
   const r = String(slot.reps);
   if (/^\d+$/.test(r)) return Number(r);
   if (/^\d+\+\d+$/.test(r)) return r.split("+").reduce((a, b) => a + Number(b), 0);
+  // A range ("3–5") counts at its middle, the way menus are projected.
+  const range = r.match(/^(\d+)\s*[–-]\s*(\d+)$/);
+  if (range) return (Number(range[1]) + Number(range[2])) / 2;
   return null;
 }
 
@@ -756,7 +735,7 @@ function renderStats() {
   const tiles = [
     { value: String(totals.liftDays), label: "days" },
     { value: String(totals.sets), label: "sets" },
-    { value: String(totals.reps), label: "reps", detail: "working reps — not technique drills or core" },
+    { value: String(Math.round(totals.reps)), label: "reps", detail: "working reps — not technique drills or core" },
     {
       value: round1(totals.wfu).toString(),
       label: "WFU",
@@ -823,7 +802,9 @@ function slotRowRead(slot) {
       <div class="plan-slot-note">${escapeHtml(detail)}</div>
     </td>
     <td class="plan-col-num">${
-      menuOf(slot) ? MENUS[menuOf(slot)].sets : scaledSets(slot)
+      // A drill or core menu shares one set range; a pick-one menu's options
+      // each keep their own.
+      menuOf(slot) && !MENUS[menuOf(slot)].ownSets ? MENUS[menuOf(slot)].sets : scaledSets(slot)
     } × ${escapeHtml(String(slot.reps))}</td>
     <td class="plan-col-num">${escapeHtml(formatPctBand(slot))}</td>
     <td class="plan-col-num plan-weight">${
@@ -1074,8 +1055,13 @@ function renderGrid() {
       // CJ for technique, "Core" for core work — rather than option by
       // option: the grid says where the work lands, the day card what it is.
       const menu = menuOf(slot);
-      const menuLabel =
-        menu === "technique" ? GRID_TECHNIQUE_LABELS[focus] : menu ? MENUS[menu].label : null;
+      const menuLabel = !menu
+        ? null
+        : menu === "technique"
+        ? GRID_TECHNIQUE_LABELS[focus]
+        : MENUS[menu].gridSuffix
+        ? `${GRID_TECHNIQUE_LABELS[focus] || focus}${MENUS[menu].gridSuffix}`
+        : MENUS[menu].gridLabel || MENUS[menu].label;
       if (menuLabel) {
         if (!row.cells[i].some((c) => c.menu && c.ex === menuLabel)) {
           row.cells[i].push({ ex: menuLabel, load: slot.load, focus, menu: true });
