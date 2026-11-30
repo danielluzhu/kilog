@@ -28,7 +28,7 @@
 //   Secondary weighted pull-up, weighted dip — one heavy day together on
 //             Thursday, and a medium day on Saturday.
 //
-// Snatch and front squat are heavy Monday, with the medium strict press after
+// Snatch and back squat are heavy Monday, with the medium strict press after
 // them, and clean & jerk Wednesday, with an easy Tuesday of light hang
 // cleans, catch work and bodybuilding between them. Thursday is
 // the heavy pull-up and dip — after the clean & jerk rather than the day
@@ -39,18 +39,19 @@
 // pulls or deadlifts: the lifts themselves are the pulling, and Monday's
 // overhead squat works the snatch's receiving position instead.
 //
-// Tuesday and Thursday cost the legs little. Wednesday's back squat volume and
+// Tuesday and Thursday cost the legs little. Wednesday's front squat volume and
 // Friday's heavy back squat are what they carry in the back half of the
 // week, with only an easy run on Saturday before the rest day.
 //
-// The squat is the one movement carrying two heavy days (Monday's front
-// squat, Friday's back squat), each a top set and back-off sets, with the
-// back squat's volume day medium between them on Wednesday — about 60% of the
-// week's squat reps on the back squat (32 of 52), 40% on the front. Two heavy squat days would normally cost the snatch and the
+// The squat is the one movement carrying two heavy days, both back squats
+// (Monday and Friday), each a top set and back-off sets, with the front
+// squat's volume day medium between them on Wednesday, after the cleans —
+// about 60% of the week's squat reps on the back squat (32 of 52), 40% on the
+// front. Two heavy squat days would normally cost the snatch and the
 // clean & jerk their third exposure; the light hang days on Tuesday and
 // Thursday are what buy it back, at a weight light enough to cost little. The three squat days land two days apart each and the
 // weekend squats nothing, so the longest gap in the rotation is the one that
-// runs into the rest day — Friday's back squat to Monday's front squat, a
+// runs into the rest day — Friday's back squat to Monday's, a
 // full three days.
 //
 // Every slot's `group` is what the week grid and the day strips are built
@@ -84,7 +85,7 @@ const CLEAN_TECHNIQUE = [
 // Core work is a menu too: three to five of these, two or three sets each,
 // marked by how hard the movement is rather than by a percentage. Friday
 // carries it, after the squats — Saturday's light legs and Sunday off give
-// the trunk two days before Monday's snatch and front squat.
+// the trunk two days before Monday's snatch and back squat.
 const CORE_WORK = [
   { ex: "BE", group: "Core", menu: "core", level: "easy", load: "light", sets: 3, reps: "10–12",
     note: "Unloaded, or hug a light plate. Squeeze the glutes at the top; don't hyperextend." },
@@ -104,14 +105,14 @@ const DEFAULT_PLAN = {
   days: [
     {
       name: "Monday",
-      title: "Heavy snatch · overhead squat · heavy front squat · medium press · snatch technique",
+      title: "Heavy snatch · overhead squat · heavy back squat · medium press · snatch technique",
       slots: [
         { ex: "S", group: "Snatch", load: "heavy", sets: 5, reps: 2, pctLo: 0.82, pctHi: 0.9,
           note: "Two misses at the same weight ends the exercise for the day." },
         { ex: "OHSQ", group: "Snatch", load: "medium", sets: 4, reps: 3, pctLo: 0.75, pctHi: 0.85,
           note: "Off its own max, not the snatch's — it's the weaker lift. Snatch grip, full depth, a one-second pause in the bottom." },
-        { ex: "FSQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
-        { ex: "FSQ", group: "Squat", load: "medium", sets: 4, reps: 4, pctLo: 0.75, pctHi: 0.78,
+        { ex: "SQ", group: "Squat", load: "heavy", sets: 2, reps: 2, pctLo: 0.85, pctHi: 0.9 },
+        { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 4, pctLo: 0.75, pctHi: 0.78,
           note: "Back-off sets. If the chest drops by the fourth rep, take 5% off." },
         { ex: "SP", group: "Press", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.78,
           note: "Strict press. Here rather than Tuesday, so the shoulders get 48 hours before the jerk." },
@@ -140,14 +141,14 @@ const DEFAULT_PLAN = {
     },
     {
       name: "Wednesday",
-      title: "Heavy clean & jerk · clean doubles · back squat volume · clean technique · hamstrings",
+      title: "Heavy clean & jerk · clean doubles · front squat volume · clean technique · hamstrings",
       slots: [
         { ex: "CJ", group: "Clean & Jerk", load: "heavy", sets: 5, reps: 1, pctLo: 0.85, pctHi: 0.93,
           note: "Stop on the second miss." },
         { ex: "C", group: "Clean & Jerk", load: "medium", sets: 4, reps: 2, pctLo: 0.75, pctHi: 0.85, ref: "CJ",
           note: "Clean only — the clean is what limits the clean & jerk. Off the clean & jerk's max; every rep caught in the same spot." },
-        { ex: "SQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
-          note: "The week's back squat volume. If the clean & jerk ran long, drop to 3×5." },
+        { ex: "FSQ", group: "Squat", load: "medium", sets: 4, reps: 5, pctLo: 0.7, pctHi: 0.77,
+          note: "The week's front squat volume, in the rack the cleans just used. If the clean & jerk ran long, drop to 3×5." },
         ...CLEAN_TECHNIQUE,
         { ex: "SLC", group: "Accessory", load: "light", sets: 3, reps: 10,
           note: "Hamstrings — the week has no deadlift or pull. Two reps short of failure; a lying or Nordic curl does the same job." },
