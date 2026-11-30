@@ -20,7 +20,7 @@
 //   Monday     heavy snatch — three doubles, two singles, then three back-off
 //              doubles — and the heavy back squat, two doubles and back-off
 //              sets of three to five.
-//   Tuesday    upper body: pull-ups, dips and rows, then carries and the
+//   Tuesday    upper body: pull-ups, dips and chest-supported rows, then carries and the
 //              Pallof press. No legs, no bar overhead.
 //   Wednesday  heavy clean & jerk — two doubles, three singles, then three
 //              back-off doubles — and one
@@ -202,8 +202,8 @@ const DEFAULT_PLAN = {
           note: "Dead hang to chin over the bar, no kip." },
         { ex: "D", group: "Dip", load: "medium", sets: 3, reps: "5–6", pctLo: 0.75, pctHi: 0.82,
           note: "Full depth. Kept to medium: the heavy jerk is tomorrow." },
-        { ex: "BR", group: "Accessory", load: "medium", sets: 3, reps: "8–10", pctLo: 0.6, pctHi: 0.68,
-          note: "After the pull-ups. Flat back, bar to the lower ribs." },
+        { ex: "CSR", group: "Pulls", load: "medium", sets: 3, reps: "8–10",
+          note: "After the pull-ups. Chest on an incline bench, dumbbells or a machine. Pull the elbows back past the ribs, squeeze the shoulder blades, chest stays on the pad." },
         ...STABILITY,
       ],
     },
@@ -456,6 +456,7 @@ const PLAN_ONLY_NAMES = {
   TJ: "Tall Jerk",
   HipS: "Hip Snatch",
   Carry: "Single-Arm Carry",
+  CSR: "Chest-Supported Row",
   Pallof: "Pallof Press",
   PDJ: "Pause Dip Jerk",
   JRec: "Jerk Recovery",
