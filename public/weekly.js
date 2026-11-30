@@ -36,7 +36,8 @@
 // Every training day opens on technique drills: the snatch's on snatch days,
 // the clean's on clean & jerk days, and both on Tuesday, whose drills are the
 // only bar work of the day. Monday's always include the drop snatch and the
-// snatch balance, paused in the catch. Light drills first warm up the positions the
+// snatch balance, paused in the catch; Tuesday's the press in squat and the
+// overhead squat, paused in the bottom. Light drills first warm up the positions the
 // heavy work needs, and on Tuesday they come before the pulling tires the
 // grip and the back.
 //
@@ -85,6 +86,16 @@ const MONDAY_SNATCH_TECHNIQUE = [
   { ex: "SB", group: "Snatch", load: "technique", sets: 2, reps: 2, pctLo: 0.55, pctHi: 0.7, ref: "S",
     note: "Priority on Monday — always do this one. Drive under, don't press out; two-second pause in the catch." },
   ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "DropSnatch" && slot.ex !== "SB"),
+];
+// Tuesday's snatch drills lead with the press in squat and the overhead
+// squat paused in the bottom: the receiving position, built without a snatch
+// in front of it. Those two are always done; the rest stay optional.
+const TUESDAY_SNATCH_TECHNIQUE = [
+  { ex: "PiSq", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.55, ref: "S",
+    note: "Priority on Tuesday — always do this one. Snatch grip, sit in the bottom and press; stay down the whole set." },
+  { ex: "OHSQ", group: "Snatch", load: "technique", sets: 2, reps: 3, pctLo: 0.5, pctHi: 0.65, ref: "S",
+    note: "Priority on Tuesday — always do this one. Three-second pause in the bottom of every rep." },
+  ...SNATCH_TECHNIQUE.filter((slot) => slot.ex !== "OHSQ"),
 ];
 const CLEAN_TECHNIQUE = [
   { ex: "MC", group: "Clean & Jerk", load: "technique", sets: 2, reps: 3, pctLo: 0.4, pctHi: 0.5, ref: "CJ" },
@@ -139,7 +150,7 @@ const DEFAULT_PLAN = {
       name: "Tuesday",
       title: "Technique · heavy pull-up · dip · row",
       slots: [
-        ...SNATCH_TECHNIQUE,
+        ...TUESDAY_SNATCH_TECHNIQUE,
         ...CLEAN_TECHNIQUE,
         { ex: "PLU", group: "Pull-up", load: "heavy", sets: 4, reps: "4–6", pctLo: 0.8, pctHi: 0.86,
           note: "Dead hang to chin over the bar, no kip." },
