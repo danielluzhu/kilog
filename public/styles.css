@@ -119,7 +119,9 @@ header h1 {
   gap: 0.55rem;
 }
 .app-icon { width: 1.9rem; height: 1.9rem; display: block; flex-shrink: 0; object-fit: contain; }
-.app-icon-link { display: flex; line-height: 0; }
+/* The icon and the word are one link back to the Log, so a tap on either
+   lands there. */
+.app-icon-link { display: flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; }
 .app-icon-link:hover .app-icon { opacity: 0.8; }
 
 nav { display: flex; flex-wrap: wrap; gap: 0.15rem; }
@@ -1871,5 +1873,5 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 /* The narrowest phones: the word goes and the icon stays, so the four tabs
    keep room on the logo's line. */
 @media (max-width: 359px) {
-  header h1 { font-size: 0; gap: 0; }
+  header h1, header h1 .app-icon-link { font-size: 0; gap: 0; }
 }
