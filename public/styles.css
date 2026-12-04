@@ -449,6 +449,13 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
   text-align-last: center;
 }
 .sets-editor-root.inline-add .reps-box[hidden] { display: none; }
+/* Highlighted while it's what a bare weight gets (see buildSetsEditor). */
+.reps-box.reps-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
 /* One set needs no "#1". */
 .sets-editor-root.inline-add .set-input-row:only-child .set-row-num { display: none; }
 /* They and each row's ✕ are the same square, on every screen size. */

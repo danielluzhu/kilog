@@ -141,9 +141,15 @@ renderLocationBar();
 // as a whole session, and rows that are wanted are one button away.
 // The compact editor: the exercise, the set and all its buttons fit one
 // line of a phone. The set box takes a weight and the reps box beside it
-// the reps, x3 unless turned — hidden for cardio, whose bare numbers are
+// the reps, x3 unless overruled — hidden for cardio, whose bare numbers are
 // distances and times rather than weights.
-const setsEditor = buildSetsEditor([""], { inline: true, repsBox: true });
+// Tapping x1/x2, or picking reps, finishes the set, so it's saved there and
+// then, as if Enter had been pressed.
+const setsEditor = buildSetsEditor([""], {
+  inline: true,
+  repsBox: true,
+  onRepsPicked: () => $("#add-form").requestSubmit(),
+});
 setsList.appendChild(setsEditor.el);
 
 let dictionary = [];

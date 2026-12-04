@@ -1780,6 +1780,15 @@ function isLandmineExercise(abbreviation, fullName) {
 // typed in full ("100x5") is left as typed. It can be hidden for exercises
 // where a bare number already means something else (a run's distance), and
 // then bare numbers pass through untouched.
+//
+// The reps box starts highlighted at x3 and stays in charge for every bare
+// weight until it's overruled: a set typed with its own reps ("100x5") or a
+// tap on x1/x2 switches it off (unhighlighted, so bare weights stay bare),
+// and picking a number in it switches it back on at that number. A reset
+// (a new entry) brings back the highlighted x3.
+//
+// `onRepsPicked` runs once a tap on x1/x2 or a pick in the reps box has
+// finished the set being typed — the log form saves it there and then.
 function buildSetsEditor(
   values = [],
   {
@@ -1788,6 +1797,7 @@ function buildSetsEditor(
     inline = false,
     repsBox = false,
     placeholder = repsBox ? "100" : inline ? "100x5" : "e.g. 100x5",
+    onRepsPicked = null,
   } = {}
 ) {
   const root = document.createElement("div");
@@ -1820,8 +1830,23 @@ function buildSetsEditor(
     repsSelect.setAttribute("aria-label", "Reps");
     for (let n = 1; n <= 30; n++) repsSelect.add(new Option(`x${n}`, String(n), n === 3, n === 3));
     buttons.append(repsSelect);
+    repsSelect.addEventListener("change", () => {
+      setRepsOn(true);
+      const last = wrap.lastElementChild;
+      const input = last?.querySelector(".set-value");
+      if (input && /^\d+(?:\.\d+)?$/.test(input.value.trim())) {
+        applyRepsBox(last);
+        onRepsPicked?.();
+      }
+    });
   }
-  const repsActive = () => !!repsSelect && !repsSelect.hidden;
+  let repsOn = true;
+  function setRepsOn(on) {
+    repsOn = on;
+    repsSelect?.classList.toggle("reps-active", on);
+  }
+  setRepsOn(true);
+  const repsActive = () => !!repsSelect && !repsSelect.hidden && repsOn;
   // "100" -> "100x3"; anything else unchanged.
   const withReps = (rest) =>
     repsActive() && /^\d+(?:\.\d+)?$/.test(rest.trim()) ? `${rest.trim()}x${repsSelect.value}` : rest;
@@ -1845,7 +1870,10 @@ function buildSetsEditor(
     btn.className = `small rep-set-row rep-set-${reps}`;
     btn.textContent = `+ ${word}`;
     btn.title = `Add a ${word.toLowerCase()} (a set of ${reps} rep${reps === 1 ? "" : "s"})`;
-    btn.addEventListener("click", () => addRepSet(reps));
+    btn.addEventListener("click", () => {
+      setRepsOn(false);
+      addRepSet(reps);
+    });
     buttons.append(btn);
     repButtons.push(btn);
   }
@@ -1939,6 +1967,10 @@ function buildSetsEditor(
     // rows as soon as the field is committed, so what's about to be saved is
     // visible as distinct sets rather than only being split silently later.
     row.querySelector(".set-value").addEventListener("change", () => expandRow(row));
+    // Reps typed into the set itself overrule the reps box.
+    row.querySelector(".set-value").addEventListener("input", (e) => {
+      if (repsSelect && /x\s*\d/i.test(e.target.value)) setRepsOn(false);
+    });
     // A sled weight is only meaningful on a sled row, and it's what the next
     // row should start from.
     const kgInput = row.querySelector(".set-sled-kg");
@@ -1973,6 +2005,7 @@ function buildSetsEditor(
     const typed = lastInput?.value.trim() ?? "";
     if (/^\d+(?:\.\d+)?$/.test(typed)) {
       lastInput.value = `${typed}x${reps}`;
+      onRepsPicked?.();
       return;
     }
     // The previous set's weight and starting-weight prefix, if it had any.
@@ -2022,6 +2055,10 @@ function buildSetsEditor(
   }
 
   function reset(newValues = []) {
+    if (repsSelect) {
+      repsSelect.value = "3";
+      setRepsOn(true);
+    }
     wrap.innerHTML = "";
     (newValues.length > 0 ? newValues : [""]).forEach((v) => addRow(v));
   }
