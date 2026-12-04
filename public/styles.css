@@ -153,7 +153,9 @@ nav a.active { color: var(--accent); background: var(--accent-soft); font-weight
   list-style: none;
 }
 .nav-more > summary::-webkit-details-marker { display: none; }
-.nav-more > summary::after { content: " \203A"; display: inline-block; transform: rotate(90deg); }
+/* The gap is a margin, not a space in the content: a space inside the
+   rotated box turned with it and sat above the chevron, not beside it. */
+.nav-more > summary::after { content: "\203A"; display: inline-block; margin-left: 0.3em; transform: rotate(90deg); }
 .nav-more[open] > summary::after { transform: rotate(-90deg); }
 .nav-more > summary:hover { color: var(--fg); background: var(--surface-2); }
 .nav-more > summary.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
@@ -1609,9 +1611,10 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
      anywhere different from another's, and opening More can't reflow it.
      The menu drops down across the full header width instead of wrapping
      in beside its button. Tabs and chips are thumb targets here. */
-  header { position: relative; }
-  nav { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.2rem; }
-  nav a, .nav-more > summary { padding: 0.55rem 0.25rem; font-size: 0.88rem; text-align: center; white-space: nowrap; }
+  header { position: relative; flex-wrap: nowrap; gap: 0.6rem; }
+  nav { flex: 1 1 auto; min-width: 0; max-width: 21rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem; }
+  nav a, .nav-more > summary { padding: 0.55rem 0.2rem; font-size: 0.85rem; text-align: center; white-space: nowrap; }
+  .nav-more > summary::after { margin-left: 0.2em; }
   .nav-more { position: static; }
   .nav-more-items {
     position: absolute;
@@ -1864,3 +1867,9 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 .plan-check { margin: 0 0.5rem 0 0; vertical-align: -0.1em; width: 1.05rem; height: 1.05rem; accent-color: var(--accent, currentColor); }
 .plan-row-done .plan-col-name { color: var(--muted); }
 .plan-check-note { font-size: 0.85rem; margin: 0.6rem 0 0; }
+
+/* The narrowest phones: the word goes and the icon stays, so the four tabs
+   keep room on the logo's line. */
+@media (max-width: 359px) {
+  header h1 { font-size: 0; gap: 0; }
+}
