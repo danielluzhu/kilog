@@ -10,20 +10,28 @@
      card-coloured charts. */
   color-scheme: dark light;
 
-  --page: #0c0e12;
-  --bg: #14181f;
-  --surface-2: #1b212b;
+  --page: #090b10;
+  --bg: #11151c;
+  --surface-2: #181d26;
   --fg: #f2f5f9;
   --muted: #98a3b5;
-  --border: #262d38;
-  --accent: #5b9dff;
+  --border: #232a35;
+  --accent: #6ea8ff;
+  --accent-2: #8f7dff;
   --accent-fg: #08111f;
-  --row-alt: #191e26;
+  --row-alt: #161b23;
   --danger: #ff6b6b;
   --ok: #3ddc97;
 
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
-  --radius: 14px;
+  /* The brand: the accent leaning into violet. Filled controls (Save, the
+     chosen chip) carry it, with a soft glow of the same colour under them. */
+  --accent-grad: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  --glow: 0 8px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  /* A hairline of light along a card's top edge, so it reads as a raised
+     surface rather than a box drawn on the page. */
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --radius: 16px;
   --radius-sm: 9px;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -16px rgba(0, 0, 0, 0.75);
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 22px 46px -22px rgba(0, 0, 0, 0.85);
@@ -43,7 +51,9 @@
     --muted: #59647a;
     --border: #dde3ec;
     --accent: #1c5fd4;
+    --accent-2: #6a4cf0;
     --accent-fg: #ffffff;
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     --row-alt: #f5f7fb;
     --danger: #c62828;
     --ok: #0f8a5f;
@@ -53,14 +63,33 @@
   }
 }
 
+/* Inter, served from here rather than a font CDN: the log is opened in a gym
+   on whatever signal there is, and it asks no one else for anything. Latin
+   only, every weight in one variable file (SIL Open Font License). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(inter.woff2) format("woff2");
+}
+
 * { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: var(--page);
+  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: "cv05", "cv08";
+  /* Two faint pools of the brand colour at the top of the page, so the
+     backdrop has some depth behind the cards instead of a flat fill. */
+  background:
+    radial-gradient(1100px 520px at 8% -12%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%),
+    radial-gradient(900px 480px at 100% -8%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 60%),
+    var(--page);
+  background-attachment: fixed;
+  min-height: 100vh;
   color: var(--fg);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -118,7 +147,19 @@ header h1 {
   align-items: center;
   gap: 0.55rem;
 }
-.app-icon { width: 1.9rem; height: 1.9rem; display: block; flex-shrink: 0; object-fit: contain; }
+/* The figure is drawn in black, so it sits on a light tile, like an app's
+   icon on a home screen: without one it vanished into the dark header. */
+.app-icon {
+  width: 2rem;
+  height: 2rem;
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  padding: 2px;
+  background: linear-gradient(160deg, #ffffff, #e6ecf7);
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--border), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+}
 /* The icon and the word are one link back to the Log, so a tap on either
    lands there. */
 .app-icon-link { display: flex; align-items: center; gap: 0.55rem; color: inherit; text-decoration: none; }
@@ -135,7 +176,12 @@ nav a {
   transition: color 0.15s ease, background 0.15s ease;
 }
 nav a:hover { color: var(--fg); background: var(--surface-2); }
-nav a.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+nav a.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
 
 /* The pages you don't open on a normal visit. A <details> rather than a
    scripted menu: there is nothing to wire up on ten copies of this nav, it
@@ -223,8 +269,24 @@ h2 {
   border-radius: var(--radius);
   padding: 1.35rem 1.45rem;
   margin-bottom: 1.1rem;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), var(--highlight);
 }
+
+/* The page's blocks rise into place one after another as it opens. Only
+   the page's own top-level blocks: what a script redraws later (a week, a
+   day's rows) just appears. Ends at no transform, so nothing is left
+   positioned against a moved box. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+main > * { animation: rise-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+main > :nth-child(2) { animation-delay: 0.05s; }
+main > :nth-child(3) { animation-delay: 0.1s; }
+main > :nth-child(4) { animation-delay: 0.15s; }
+main > :nth-child(n + 5) { animation-delay: 0.2s; }
+
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 label {
   display: block;
@@ -455,8 +517,9 @@ input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
 .sets-editor-root.inline-add .reps-box[hidden] { display: none; }
 /* Highlighted while it's what a bare weight gets (see buildSetsEditor). */
 .reps-box.reps-active {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: transparent;
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
   color: var(--accent-fg);
   font-weight: 600;
 }
@@ -519,14 +582,15 @@ button {
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
 }
 button:hover { border-color: var(--muted); }
-button:active { transform: translateY(1px); }
+button:active { transform: scale(0.97); }
 button.primary {
-  background: var(--accent);
+  background: var(--accent-grad);
   color: var(--accent-fg);
-  border-color: var(--accent);
+  border-color: transparent;
   font-weight: 650;
+  box-shadow: var(--glow);
 }
-button.primary:hover { border-color: var(--accent); filter: brightness(1.08); }
+button.primary:hover { border-color: transparent; filter: brightness(1.08); }
 button.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
 button.small { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
 
@@ -691,7 +755,17 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
 .day-wfu::before { content: "·"; margin-right: 0.25rem; }
 /* Quiet until wanted: copying a day out is occasional, so it shouldn't
    compete with the day's numbers. */
-.day-copy { margin-left: 0.4rem; font-weight: normal; }
+.day-copy {
+  margin-left: 0.4rem;
+  font-weight: 500;
+  font-size: 0.72rem;
+  padding: 0.12rem 0.55rem;
+  min-height: 0 !important;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+}
+.day-copy:hover { color: var(--fg); }
 .set-count { font-size: 0.75rem; color: var(--muted); margin-left: 0.4rem; white-space: nowrap; }
 
 .pill {
@@ -1028,7 +1102,13 @@ a.composite-link:hover { border-color: var(--accent); color: var(--accent); }
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
-.chip-active { border-color: var(--accent); color: var(--accent-fg); background: var(--accent); }
+.chip-active {
+  border-color: transparent;
+  color: var(--accent-fg);
+  background: var(--accent-grad);
+  box-shadow: var(--glow);
+  font-weight: 600;
+}
 .chip-active:hover { color: var(--accent-fg); }
 
 /* Timeline range presets, above the chart section(s) they govern. */
@@ -1263,7 +1343,16 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   gap: 0.25rem 0.7rem;
   margin-bottom: 0.35rem;
 }
-.plan-day-name { margin: 0; font-size: 1.15rem; }
+/* A day's name is the card's title, not a section label: the h2 label
+   styling (small caps, wide tracking) made MONDAY shout. */
+.plan-day-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 750;
+  color: var(--fg);
+  text-transform: none;
+  letter-spacing: -0.015em;
+}
 /* Each day folds to its headline. The whole summary is the tap target; the
    chevron at the end says so. */
 .plan-day > summary { list-style: none; cursor: pointer; }

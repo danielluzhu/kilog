@@ -1189,9 +1189,9 @@ async function compressed(req: Request, res: Response): Promise<Response> {
 // of its scripts, styles and icons again, ~85KB, which on a phone signal was
 // most of the wait. Code (HTML, scripts, styles) is still checked on every
 // load so an update shows up at once, but an unchanged file is answered with
-// a bodiless 304. The icons never change, so the browser keeps those for a
+// a bodiless 304. The icons and the font never change, so the browser keeps those for a
 // week without asking.
-const KEPT_A_WEEK = /\.(png|ico)$/;
+const KEPT_A_WEEK = /\.(png|ico|woff2)$/;
 
 function staticResponse(req: Request, filePath: string, file: ReturnType<typeof Bun.file>): Response {
   // Weak: the gzipped and plain bodies share it.
