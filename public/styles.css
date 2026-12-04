@@ -147,18 +147,11 @@ header h1 {
   align-items: center;
   gap: 0.55rem;
 }
-/* The figure is drawn in black, so it sits on a light tile, like an app's
-   icon on a home screen: without one it vanished into the dark header. */
-.app-icon {
-  width: 2rem;
-  height: 2rem;
-  display: block;
-  flex-shrink: 0;
-  object-fit: contain;
-  padding: 2px;
-  background: linear-gradient(160deg, #ffffff, #e6ecf7);
-  border-radius: 9px;
-  box-shadow: 0 0 0 1px var(--border), 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+/* The figure is drawn in black, so on the dark theme it's turned white:
+   left as it is, it vanished into the dark header. */
+.app-icon { width: 1.9rem; height: 1.9rem; display: block; flex-shrink: 0; object-fit: contain; filter: invert(1); }
+@media (prefers-color-scheme: light) {
+  .app-icon { filter: none; }
 }
 /* The icon and the word are one link back to the Log, so a tap on either
    lands there. */
