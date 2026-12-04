@@ -1057,6 +1057,85 @@ function saveSettings(body: any) {
   return getSettings();
 }
 
+// ---------- daily checklist ----------
+// The Routine page's stretches and core work, ticked off as they're done.
+// Ticks belong to today in the Log's time zone (the location setting,
+// Pacific without one), and once that day is over they're appended to the
+// log as ordinary workouts and cleared, which is what resets the list.
+
+const DEFAULT_TIME_ZONE = "America/Los_Angeles";
+
+function logTodayIso() {
+  const tz = getSetting("location")?.timeZone;
+  const timeZone = tz && isTimeZone(tz) ? tz : DEFAULT_TIME_ZONE;
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(new Date())
+      .map((part) => [part.type, part.value])
+  );
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function getChecklist() {
+  flushDailyChecks();
+  const date = logTodayIso();
+  const rows = db
+    .query("SELECT abbreviation FROM daily_checks WHERE date = ?")
+    .all(date) as { abbreviation: string }[];
+  return { date, checked: rows.map((r) => r.abbreviation) };
+}
+
+function setChecklistItem(body: any) {
+  const abbreviation = String(body?.abbreviation ?? "").trim();
+  if (!abbreviation || abbreviation.length > 40) throw new Error("abbreviation is required");
+  const date = logTodayIso();
+  if (body?.done) {
+    const fullName = String(body?.fullName ?? "").trim().slice(0, 80);
+    const sets: string[] = Array.isArray(body?.sets)
+      ? body.sets.map((s: unknown) => String(s ?? "").trim()).filter((s: string) => s !== "").slice(0, 10)
+      : [];
+    if (!sets.length) throw new Error("sets are required");
+    db.prepare(
+      `INSERT INTO daily_checks (date, abbreviation, full_name, sets) VALUES (?, ?, ?, ?)
+       ON CONFLICT(date, abbreviation) DO UPDATE SET full_name = excluded.full_name, sets = excluded.sets`
+    ).run(date, abbreviation, fullName, JSON.stringify(sets));
+  } else {
+    db.prepare("DELETE FROM daily_checks WHERE date = ? AND abbreviation = ?").run(date, abbreviation);
+  }
+  return getChecklist();
+}
+
+// Moves every finished day's ticks into the log. Safe to call often: it does
+// nothing until a day has ended, and each day goes in exactly once because
+// its rows are deleted in the same transaction.
+function flushDailyChecks() {
+  const today = logTodayIso();
+  const rows = db
+    .query("SELECT date, abbreviation, full_name, sets FROM daily_checks WHERE date < ? ORDER BY date, rowid")
+    .all(today) as { date: string; abbreviation: string; full_name: string; sets: string }[];
+  if (!rows.length) return;
+  const location = getSetting("location")?.name ?? null;
+  db.transaction(() => {
+    for (const row of rows) {
+      const saved = appendSetsToWorkout(row.date, row.abbreviation, JSON.parse(row.sets));
+      if (row.full_name) {
+        db.prepare(
+          "UPDATE exercise_dictionary SET full_name = ? WHERE abbreviation = ? AND full_name = ''"
+        ).run(row.full_name, saved.exercise);
+      }
+      if (location) {
+        db.prepare("INSERT OR IGNORE INTO private.workout_locations (workout_id, location) VALUES (?, ?)").run(
+          saved.id,
+          location
+        );
+      }
+    }
+    db.prepare("DELETE FROM daily_checks WHERE date < ?").run(today);
+  })();
+  noteFatigueWrite();
+  console.log(`Logged ${rows.length} checklist item(s) from before ${today}`);
+}
+
 // ---------- auth ----------
 
 // The log is personal, so any publicly-reachable deployment sets KILOG_PASSWORD
@@ -1183,6 +1262,13 @@ async function route(req: Request): Promise<Response> {
       return json({ ok: true });
     }
 
+    if (pathname === "/api/checklist" && req.method === "GET") {
+      return json(getChecklist());
+    }
+    if (pathname === "/api/checklist" && req.method === "POST") {
+      return json(setChecklistItem(await req.json()));
+    }
+
     if (pathname === "/api/runs" && req.method === "GET") {
       return json(listRuns());
     }
@@ -1242,5 +1328,16 @@ const server = Bun.serve({
     return compressed(req, res);
   },
 });
+
+// The day can end with no one looking at the site, so the checklist is also
+// swept on a timer rather than only when the page next asks for it.
+flushDailyChecks();
+setInterval(() => {
+  try {
+    flushDailyChecks();
+  } catch (err) {
+    console.error("checklist flush failed", err);
+  }
+}, 5 * 60 * 1000);
 
 console.log(`Kilog server running at http://localhost:${server.port}`);

@@ -78,66 +78,66 @@
        whole list on the rest days. Held
        stretches score no fatigue (see STRETCH_KEYWORDS in utils.js), so they
        add nothing to the week's totals above. -->
-  <details class="card plan-day plan-stretches">
+  <details class="card plan-day plan-stretches" data-checklist="stretches">
     <summary>
       <div class="plan-day-head">
         <h2 class="plan-day-name">Stretches</h2>
-        <span class="plan-day-meta">0 fatigue units</span>
+        <span class="plan-day-meta">0 fatigue units<span class="plan-check-count" data-list="stretches"></span></span>
         <span class="plan-day-chevron" aria-hidden="true">›</span>
       </div>
     </summary>
     <table class="plan-table">
       <thead><tr><th>Stretch</th><th class="plan-col-num">Dose</th></tr></thead>
       <tbody>
-          <tr>
+          <tr data-check="LatTriS" data-name="Lat + tricep stretch" data-sets="30s,30s">
             <td class="plan-col-name">Lat + tricep stretch
               <div class="plan-slot-note">Elbow overhead on a post or rack, hips sit back, head through.</div>
             </td>
             <td class="plan-col-num">2 × 30–45 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="FRS" data-name="Front rack stretch" data-sets="30s,30s">
             <td class="plan-col-name">Front rack stretch
               <div class="plan-slot-note">Bar in a rack at shoulder height, fingertips under it, drive the elbows up and forward. After cleans especially.</div>
             </td>
             <td class="plan-col-num">2 × 30–60 s</td>
           </tr>
-          <tr>
+          <tr data-check="Pws" data-name="Pec wall stretch" data-sets="30s,30s">
             <td class="plan-col-name">Pec wall stretch <span class="muted">(Pws)</span>
               <div class="plan-slot-note">Forearm on the wall at shoulder height, turn the chest away from it.</div>
             </td>
             <td class="plan-col-num">2 × 30–45 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="TFR" data-name="Thoracic extension on a foam roller" data-sets="10,10">
             <td class="plan-col-name">Thoracic extension on a foam roller
               <div class="plan-slot-note">Roller under the upper back, hands behind the head, extend over it.</div>
             </td>
             <td class="plan-col-num">2 × 10</td>
           </tr>
-          <tr>
+          <tr data-check="WristS" data-name="Wrist flexor and extensor stretch" data-sets="30s,30s">
             <td class="plan-col-name">Wrist flexor and extensor stretch
               <div class="plan-slot-note">Arm straight, pull the fingers back, then the back of the hand down. For the rack and the overhead catch.</div>
             </td>
             <td class="plan-col-num">2 × 30 s each way/side</td>
           </tr>
-          <tr>
+          <tr data-check="Couch" data-name="Couch stretch" data-sets="45s,45s">
             <td class="plan-col-name">Couch stretch
               <div class="plan-slot-note">Back knee against the wall; squeeze that side&#x27;s glute to open the hip flexor.</div>
             </td>
             <td class="plan-col-num">2 × 45–60 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="Pigeon" data-name="Pigeon stretch" data-sets="45s,45s">
             <td class="plan-col-name">Pigeon stretch
               <div class="plan-slot-note">Square the hips and fold forward over the front shin.</div>
             </td>
             <td class="plan-col-num">2 × 45–60 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="DSqS" data-name="Deep squat stretch" data-sets="60s,60s">
             <td class="plan-col-name">Deep squat stretch
               <div class="plan-slot-note">Heels down, elbows pushing the knees out, chest up.</div>
             </td>
             <td class="plan-col-num">2 × 60 s</td>
           </tr>
-          <tr>
+          <tr data-check="KtW" data-name="Knee-to-wall ankle stretch" data-sets="10,10">
             <td class="plan-col-name">Knee-to-wall ankle stretch
               <div class="plan-slot-note">Knee over the toes to the wall, heel stays down.</div>
             </td>
@@ -149,64 +149,64 @@
 
   <!-- Not a day either: a few of these after any session. Kept off the days
        so the week's totals above are the lifting, not the core work. -->
-  <details class="card plan-day plan-core">
+  <details class="card plan-day plan-core" data-checklist="core">
     <summary>
       <div class="plan-day-head">
         <h2 class="plan-day-name">Core</h2>
-        <span class="plan-day-meta">pick 3–5</span>
+        <span class="plan-day-meta">pick 3–5<span class="plan-check-count" data-list="core"></span></span>
         <span class="plan-day-chevron" aria-hidden="true">›</span>
       </div>
     </summary>
     <table class="plan-table">
       <thead><tr><th>Exercise</th><th class="plan-col-num">Dose</th></tr></thead>
       <tbody>
-          <tr>
+          <tr data-check="BE" data-name="Back Extension" data-sets="10,10,10">
             <td class="plan-col-name">Back extension <span class="muted">(BE)</span>
               <div class="plan-slot-note">Unloaded, or hug a light plate. Squeeze the glutes at the top; don&#x27;t hyperextend.</div>
             </td>
             <td class="plan-col-num">3 × 10–12</td>
           </tr>
-          <tr>
+          <tr data-check="DeadBug" data-name="Dead bug" data-sets="8,8,8">
             <td class="plan-col-name">Dead bug
               <div class="plan-slot-note">Low back pinned to the floor the whole time.</div>
             </td>
             <td class="plan-col-num">3 × 8/side</td>
           </tr>
-          <tr>
+          <tr data-check="Hollow" data-name="Hollow hold" data-sets="20s,20s,20s">
             <td class="plan-col-name">Hollow hold
               <div class="plan-slot-note">The position the jerk and the snatch receive in.</div>
             </td>
             <td class="plan-col-num">3 × 20–30 s</td>
           </tr>
-          <tr>
+          <tr data-check="SidePlank" data-name="Side Plank" data-sets="30s,30s,30s">
             <td class="plan-col-name">Side plank <span class="muted">(SidePlank)</span></td>
             <td class="plan-col-num">3 × 30–45 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="AbWheel" data-name="Ab wheel rollout" data-sets="8,8,8">
             <td class="plan-col-name">Ab wheel rollout
               <div class="plan-slot-note">Only as far out as the back stays flat.</div>
             </td>
             <td class="plan-col-num">3 × 8</td>
           </tr>
-          <tr>
+          <tr data-check="LL" data-name="Leg Lift" data-sets="10,10,10">
             <td class="plan-col-name">Hanging leg raise <span class="muted">(LL)</span>
               <div class="plan-slot-note">Legs straight, no swing. Not on a Monday or a Friday — it takes grip the next day’s pull-ups need.</div>
             </td>
             <td class="plan-col-num">3 × 10</td>
           </tr>
-          <tr>
+          <tr data-check="FacePull" data-name="Face pull" data-sets="15,15,15">
             <td class="plan-col-name">Face pull
               <div class="plan-slot-note">Cable or band at forehead height. Pull to the face, elbows high, finish with the thumbs pointing back.</div>
             </td>
             <td class="plan-col-num">3 × 15</td>
           </tr>
-          <tr>
+          <tr data-check="Copenhagen" data-name="Copenhagen plank" data-sets="20s,20s,20s">
             <td class="plan-col-name">Copenhagen plank
               <div class="plan-slot-note">Side plank with the top leg on a bench, bottom leg off the floor. Adductors for the bottom of the squat and the catch. Knee on the bench to start, foot when that&#x27;s easy.</div>
             </td>
             <td class="plan-col-num">3 × 20–30 s/side</td>
           </tr>
-          <tr>
+          <tr data-check="Kelso" data-name="Kelso shrug" data-sets="10,10,10">
             <td class="plan-col-name">Kelso shrug
               <div class="plan-slot-note">Chest on an incline bench, arms straight; pull the shoulder blades back and together, not up. Holds the upper back tight in the rack and overhead.</div>
             </td>

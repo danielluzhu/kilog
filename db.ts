@@ -122,6 +122,20 @@ if (!workoutColumns.some((c) => c.name === "difficulty")) {
   // the pace and length (runDifficulty in public/cardio.js).
   db.exec("ALTER TABLE workouts ADD COLUMN difficulty INTEGER");
 }
+// The Routine page's stretch and core checklist: what's been ticked today.
+// A day's rows are written into the log as workouts once that day is over
+// (flushDailyChecks in server.ts) and then deleted, so the list starts empty
+// every morning. Each row carries what to log, so the server needn't know the
+// list.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS daily_checks (
+    date TEXT NOT NULL,
+    abbreviation TEXT NOT NULL,
+    full_name TEXT NOT NULL DEFAULT '',
+    sets TEXT NOT NULL,
+    PRIMARY KEY (date, abbreviation)
+  );
+`);
 const cardioColumns = db.query("PRAGMA table_info(cardio_sessions)").all() as { name: string }[];
 if (!cardioColumns.some((c) => c.name === "difficulty")) {
   // Same as workouts.difficulty, for runs and hikes logged on the Runs page.

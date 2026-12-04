@@ -1544,6 +1544,91 @@ function wireEvents() {
   });
 }
 
+// ---------- daily checklist ----------
+// The Stretches and Core cards are ticked off as the work gets done. The
+// server holds the ticks for today (in the Log's time zone), so every device
+// sees the same list; when the day ends it writes what was ticked into the
+// Log and the list starts empty again. Each row says what goes in the log:
+// data-check is the exercise, data-sets the planned dose, one value per set.
+// On the static snapshot the API is read-only, so no boxes are drawn.
+
+function updateChecklistCounts() {
+  for (const card of document.querySelectorAll("[data-checklist]")) {
+    const boxes = [...card.querySelectorAll(".plan-check")];
+    const done = boxes.filter((b) => b.checked).length;
+    const count = card.querySelector(".plan-check-count");
+    if (count) count.textContent = done ? ` · ${done} done today` : "";
+  }
+}
+
+function applyChecklist(checked) {
+  const done = new Set(checked);
+  for (const row of document.querySelectorAll("tr[data-check]")) {
+    const box = row.querySelector(".plan-check");
+    if (!box) continue;
+    box.checked = done.has(row.dataset.check);
+    row.classList.toggle("plan-row-done", box.checked);
+  }
+  updateChecklistCounts();
+}
+
+async function setupChecklist() {
+  let data;
+  try {
+    const res = await fetch("/api/checklist");
+    if (!res.ok) return;
+    data = await res.json();
+  } catch {
+    return;
+  }
+
+  for (const row of document.querySelectorAll("tr[data-check]")) {
+    const cell = row.querySelector(".plan-col-name");
+    const name = cell.firstChild.textContent.trim();
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.className = "plan-check";
+    box.setAttribute("aria-label", `${name} done today`);
+    cell.prepend(box);
+  }
+  for (const card of document.querySelectorAll("[data-checklist]")) {
+    const note = document.createElement("p");
+    note.className = "plan-check-note muted";
+    note.textContent =
+      "Tick each one as you finish it. Ticks clear every day: after midnight, what was ticked goes into the Log at its planned dose.";
+    card.querySelector(".plan-table").after(note);
+  }
+  applyChecklist(data.checked);
+
+  document.addEventListener("change", async (e) => {
+    const box = e.target.closest?.(".plan-check");
+    if (!box) return;
+    const row = box.closest("tr[data-check]");
+    row.classList.toggle("plan-row-done", box.checked);
+    updateChecklistCounts();
+    try {
+      const res = await fetch("/api/checklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          abbreviation: row.dataset.check,
+          fullName: row.dataset.name,
+          sets: row.dataset.sets.split(","),
+          done: box.checked,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "save failed");
+      applyChecklist(result.checked);
+    } catch (err) {
+      box.checked = !box.checked;
+      row.classList.toggle("plan-row-done", box.checked);
+      updateChecklistCounts();
+      alert(`Couldn't save that tick: ${err.message}`);
+    }
+  });
+}
+
 // ---------- boot ----------
 
 const WFU_EXPLAINER_SHORT = "same units as the Volume page";
@@ -1557,6 +1642,7 @@ async function init() {
     render();
   });
   render();
+  setupChecklist();
 
   // All three at once: the log is scored against the dictionary and the
   // rates, but needs neither to download.
