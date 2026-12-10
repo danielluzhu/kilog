@@ -356,15 +356,15 @@ async function fetchLog(reset) {
 // The day's WFU total rides along: same sets, weighted by what each one
 // actually costs (see WFU_EXPLAINER), so an accessory day and a heavy
 // weightlifting day of the same set count read differently.
-// The day header's columns: the fatigue tiers, with cardio split so hikes
-// get a column of their own beside the runs.
-const DAY_TIER_COLUMNS = ["complex", "compound", "isolation", "technique", "cardio", "hike", "stretch"];
-const DAY_TIER_LABELS = { ...FATIGUE_TIER_LABELS, hike: "Hike" };
-const DAY_TIER_ICON_ONLY = new Set(["cardio", "hike", "stretch"]);
+// The day header's columns: one per fatigue tier. Runs and hikes share the
+// cardio column and its shoe — there are too few of either to be worth
+// telling apart on the Log (the Runs & Hikes page still does).
+const DAY_TIER_COLUMNS = FATIGUE_TIERS;
+const DAY_TIER_LABELS = FATIGUE_TIER_LABELS;
+const DAY_TIER_ICON_ONLY = new Set(["cardio", "stretch"]);
 
 function dayColumn(w) {
-  const tier = classifyFatigueTier(w.exercise, w.exerciseName);
-  return tier === "cardio" && isHike(w.exercise, w.exerciseName) ? "hike" : tier;
+  return classifyFatigueTier(w.exercise, w.exerciseName);
 }
 
 function summarizeDay(workouts) {
@@ -384,7 +384,7 @@ function summarizeDay(workouts) {
 // colour (an emoji keeps its own): a barbell for complex — and again for
 // technique, told apart by colour as the drills are the same lifts light — a
 // plate for compound, a dumbbell for isolation, a running
-// shoe for cardio, a mountain for hikes and a half-rolled mat for stretch.
+// shoe for cardio (runs and hikes alike) and a half-rolled mat for stretch.
 const BARBELL_ICON =
   '<path d="M1 12h4M7.5 12h9M19 12h4M2.5 8.5v7M21.5 8.5v7"/><rect x="5" y="5" width="2.5" height="14" rx="1"/><rect x="16.5" y="5" width="2.5" height="14" rx="1"/>';
 const TIER_ICONS = {
@@ -395,7 +395,6 @@ const TIER_ICONS = {
   isolation:
     '<g transform="rotate(-45 12 12)"><path d="M8 12h8"/><rect x="5" y="7" width="3" height="10" rx="1"/><rect x="16" y="7" width="3" height="10" rx="1"/><path d="M3 9.5v5M21 9.5v5"/></g>',
   cardio: ACTIVITY_ICON_PATHS.run,
-  hike: ACTIVITY_ICON_PATHS.hike,
   stretch:
     '<circle cx="7" cy="13" r="5.5"/><path d="M7 13a1.6 1.6 0 1 1 1.6 1.6M7 18.5h15.5v-2.5H11.6"/>',
 };
@@ -597,9 +596,7 @@ function rowHtml(w) {
   const label = w.exerciseName ? escapeHtml(w.exerciseName) : escapeHtml(w.exercise);
   const abbrevNote = w.exerciseName ? `<span class="pill">${escapeHtml(w.exercise)}</span>` : "";
   const fatigueTier = classifyFatigueTier(w.exercise, w.exerciseName);
-  // A hike is cardio, but labelled as itself so it reads apart from a run.
-  const pillTier = fatigueTier === "cardio" && isHike(w.exercise, w.exerciseName) ? "hike" : fatigueTier;
-  const fatiguePill = `<span class="pill fatigue-${pillTier}">${escapeHtml(DAY_TIER_LABELS[pillTier])}</span>`;
+  const fatiguePill = `<span class="pill fatigue-${fatigueTier}">${escapeHtml(FATIGUE_TIER_LABELS[fatigueTier])}</span>`;
 
   // The movement pattern honours a hand-assigned value, so it reads off the
   // dictionary entry rather than re-deriving from the name alone.

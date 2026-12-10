@@ -754,9 +754,9 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
 .day-tiers {
   flex: none;
   display: grid;
-  /* Complex, compound, isolation and technique carry a set count; cardio,
-     hike and stretch are an icon alone, so their columns are narrower. */
-  grid-template-columns: repeat(4, 2.9rem) repeat(3, 1.7rem);
+  /* Complex, compound, isolation and technique carry a set count; cardio
+     and stretch are an icon alone, so their columns are narrower. */
+  grid-template-columns: repeat(4, 2.9rem) repeat(2, 1.7rem);
   font-weight: 600;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
@@ -768,7 +768,6 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
 .day-tier.fatigue-isolation { color: var(--tier-isolation); }
 .day-tier.fatigue-technique { color: var(--tier-technique); }
 .day-tier.fatigue-cardio { color: var(--tier-cardio); }
-.day-tier.fatigue-hike { color: var(--tier-hike); }
 .day-tier.fatigue-stretch { color: var(--tier-stretch); }
 .log-table tbody tr.day-folded { display: none; }
 .day-heading { margin-right: 0.6rem; }
@@ -833,7 +832,6 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
 .pill.fatigue-isolation { color: var(--tier-isolation); border-color: var(--border); }
 .pill.fatigue-technique { color: var(--tier-technique); border-color: var(--tier-technique); }
 .pill.fatigue-cardio { color: var(--tier-cardio); border-color: var(--tier-cardio); }
-.pill.fatigue-hike { color: var(--tier-hike); border-color: var(--tier-hike); }
 .pill.fatigue-stretch { color: var(--tier-stretch); border-color: var(--tier-stretch); }
 
 /* Movement-pattern pill in the Log. Deliberately quieter than the fatigue
