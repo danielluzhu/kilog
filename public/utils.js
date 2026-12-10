@@ -805,6 +805,8 @@ function cardioKind(abbreviation, fullName) {
   return null;
 }
 
+const RUN_CLIMB_UNITS = new Set(["ft", "feet", "m", "meters", "meter", "metres", "metre"]);
+
 function clockSeconds(token) {
   const m = token.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
   if (!m) return null;
@@ -844,8 +846,9 @@ function runEvents(text) {
       } else if (RUN_SECOND_UNITS.has(next)) {
         events.push({ time: n, pace: false });
         i++;
-      } else if (/^\d{3,4}$/.test(t) && events.at(-1)?.miles && Number(t.slice(-2)) < 60) {
-        // "1 mile 730": a clock time typed without its colon.
+      } else if (/^\d{3,4}$/.test(t) && events.at(-1)?.miles && Number(t.slice(-2)) < 60 && !RUN_CLIMB_UNITS.has(next)) {
+        // "1 mile 730": a clock time typed without its colon ("6 mi, 2100 ft
+        // gain" is a climb, not 21:00).
         events.push({ time: Number(t.slice(0, -2)) * 60 + Number(t.slice(-2)), pace: false });
       } else if (next && (clockSeconds(next) !== null || (runNumber(next) !== null && RUN_MINUTE_UNITS.has(tokens[i + 2])))) {
         // ".75 6 min": a bare number right before a time is a distance in miles.
