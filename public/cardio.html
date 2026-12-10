@@ -106,10 +106,17 @@
   <section class="card">
     <h2 style="margin-top:0">Difficulty tables</h2>
     <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
-      Rank each cell from 1 (easy) to 5 (all-out): tap it to step through 1–5 and back to blank.
-      A run with no difficulty of its own takes its cell's as its "Auto". The small number is how
-      many of your runs or hikes land there.
+      Rank each cell by how you'll feel the next day: tap it to step through 1–5 and back to
+      blank. A run with no difficulty of its own takes its cell's as its "Auto". The small number
+      is how many of your runs or hikes land there.
     </p>
+    <ol class="diff-scale" aria-label="Difficulty scale">
+      <li><span class="diff-cell diff-1">1</span> No impact the next day</li>
+      <li><span class="diff-cell diff-2">2</span> Maybe the smallest notice</li>
+      <li><span class="diff-cell diff-3">3</span> Will feel it a bit</li>
+      <li><span class="diff-cell diff-4">4</span> A bit sore</li>
+      <li><span class="diff-cell diff-5">5</span> Full effort, and tired</li>
+    </ol>
     <div class="diff-grids">
       <figure class="diff-grid-wrap">
         <figcaption>Runs <span class="muted">· distance × speed</span></figcaption>
@@ -129,7 +136,7 @@
       <span class="muted" id="runs-count"></span>
     </div>
     <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
-      Every run, from the Log and from this page. Difficulty runs 1 (easy) to 5 (all-out).
+      Every run, from the Log and from this page. Difficulty is the 1–5 scale above, by how you'll feel the next day.
       "Auto" is what the run's cell in the difficulty table says, from its distance and average
       pace; pick a number to set it yourself.
     </p>

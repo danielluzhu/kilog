@@ -2005,3 +2005,8 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 .unit-switch span { margin-right: 0.2rem; }
 .unit-switch button { padding: 0.25rem 0.75rem; font-weight: 600; }
 .unit-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* The 1-5 difficulty scale above the Runs & Hikes tables, in the cells' colours. */
+.diff-scale { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.85rem; }
+.diff-scale li { display: flex; align-items: center; gap: 0.4rem; }
+.diff-scale .diff-cell { display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; min-width: 0; height: 1.5rem; font-size: 0.85rem; cursor: default; }
