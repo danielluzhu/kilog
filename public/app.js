@@ -373,7 +373,7 @@ function summarizeDay(workouts) {
   for (const w of workouts) {
     const n = countSets(w.sets);
     total += n;
-    fatigueUnits += workoutFatigueUnits(w.sets, w.exercise, w.exerciseName, w.fatigueRating);
+    fatigueUnits += workoutFatigueUnits(w.sets, w.exercise, w.exerciseName, w.fatigueRating, w.difficulty);
     byTier[dayColumn(w)] += n;
   }
   return { total, byTier, fatigueUnits };
@@ -566,6 +566,18 @@ $("#log-body").addEventListener("click", (e) => {
   const header = e.target.closest("tr.day-header-row");
   if (header) toggleDay(header);
 });
+// A run or hike's difficulty, picked on its row. The day's WFU moves with
+// it, so the Log is reloaded once it's saved.
+$("#log-body").addEventListener("change", async (e) => {
+  const select = e.target.closest(".run-difficulty");
+  if (!select) return;
+  try {
+    await saveCardioDifficulty(Number(select.dataset.id), select.value === "" ? null : Number(select.value));
+  } catch (err) {
+    alert(err.message);
+  }
+  await refreshLog();
+});
 $("#log-body").addEventListener("keydown", (e) => {
   if (e.target.closest(".day-copy")) return; // the button's own Enter/Space click copies
   const header = e.target.closest("tr.day-header-row");
@@ -612,27 +624,36 @@ function rowHtml(w) {
   // but misses has v2 and no sets.
   const n = countSets(w.sets);
   const mult = fatigueMultiplier(w.exercise, w.exerciseName);
-  // A rated cardio workout costs its rating, whatever its lines count as.
+  // A rated cardio workout costs its rating, whatever its lines count as. A
+  // run or hike otherwise costs its difficulty, its own or its table cell's.
   const rated = hasFatigueRating(fatigueTier, w.fatigueRating);
-  const wfu = rated ? Number(w.fatigueRating) : n * mult;
+  const kind = cardioKind(w.exercise, w.exerciseName);
+  const auto = kind ? autoDifficulty(w) : null;
+  const difficulty = rated || !kind ? null : w.difficulty ?? auto;
+  const wfu = rated ? Number(w.fatigueRating) : difficulty ?? n * mult;
   const v2 = fatigueV2Shown() ? w.fatigueV2 : undefined;
   const setCountTitle =
     (rated
       ? `Rated by hand: ${formatFatigueUnits(wfu)} WFU for the whole workout. `
-      : `x${mult} fatigue = ${formatFatigueUnits(wfu)} WFU. `) +
+      : difficulty
+        ? `Difficulty ${difficulty}${w.difficulty ? "" : " (from the Runs & Hikes table)"} = ${difficulty} WFU. `
+        : `x${mult} fatigue = ${formatFatigueUnits(wfu)} WFU. `) +
     WFU_EXPLAINER +
     (v2 === undefined ? "" : `\n\n${FATIGUE_V2_EXPLAINER}`);
   const parts = [];
   if (n) parts.push(`${n} set${n === 1 ? "" : "s"}`);
-  if (n || rated) parts.push(`${formatFatigueUnits(wfu)} WFU${rated ? " (rated)" : ""}`);
+  if (n || rated || difficulty) parts.push(`${formatFatigueUnits(wfu)} WFU${rated ? " (rated)" : ""}`);
   if (v2 !== undefined && (n || v2)) parts.push(`v2 ${formatFatigueUnits(v2)}`);
   const setCount = parts.length
     ? `<span class="set-count" title="${escapeHtml(setCountTitle)}">${parts.join(" · ")}</span>`
     : "";
+  // Runs and hikes get the same 1-5 difficulty picker as on Runs & Hikes;
+  // a hand rating in WFU overrides it, so it's hidden then.
+  const difficultyPicker = kind && !rated ? difficultySelectHtml(w, auto) : "";
 
   return `
     <td class="cell-exercise">
-      <a class="exercise-link" href="/lapse.html?exercise=${encodeURIComponent(w.exercise)}">${label}</a>${abbrevNote}${fatiguePill}${patternPill}${setCount}
+      <a class="exercise-link" href="/lapse.html?exercise=${encodeURIComponent(w.exercise)}">${label}</a>${abbrevNote}${fatiguePill}${patternPill}${setCount}${difficultyPicker}
     </td>
     <td class="cell-sets">${setsHtml}${ormBadge}</td>
     <td class="actions">

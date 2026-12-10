@@ -77,25 +77,6 @@
     });
   }
 
-  async function listCardio(params) {
-    const search = params.get("search")?.trim().toLowerCase();
-    const limit = Math.min(Number(params.get("limit") ?? 20), 200);
-    const offset = Number(params.get("offset") ?? 0);
-    const activity = params.get("activity");
-    const all = await load("cardio");
-
-    const sessions = all.sessions.filter(
-      (s) =>
-        (!activity || s.activity === activity) &&
-        (!search || matches(s.activity, search) || matches(s.date, search) || matches(s.notes, search))
-    );
-
-    return json({
-      sessions: sessions.slice(offset, offset + limit),
-      total: search || activity ? sessions.length : all.total,
-    });
-  }
-
   const READ_ONLY = {
     error: "This is a read-only snapshot — open the log on the machine running the server to make changes.",
   };
@@ -119,7 +100,6 @@
       if (path === "volume") return json(await load("volume"));
       if (path === "fatigue-rates") return json(await load("fatigue-rates"));
       if (path === "workouts") return listWorkouts(url.searchParams);
-      if (path === "cardio") return listCardio(url.searchParams);
       if (path === "runs") return json(await load("runs"));
       if (path === "difficulty-grid") return json(await load("difficulty-grid"));
 

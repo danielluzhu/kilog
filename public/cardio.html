@@ -127,47 +127,28 @@
 
   <section class="card">
     <div class="toolbar">
-      <h2 style="margin:0">All runs</h2>
-      <span class="muted" id="runs-count"></span>
-    </div>
-    <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
-      Every run, from the Log and from this page. Difficulty is the 1–5 scale above, by how you'll feel the next day.
-      "Auto" is what the run's cell in the difficulty table says, from its distance and average
-      pace; pick a number to set it yourself.
-    </p>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th>Date</th><th>Run</th><th>Distance</th><th>Time</th><th>Pace</th><th>Difficulty</th></tr>
-        </thead>
-        <tbody id="runs-body"></tbody>
-      </table>
-    </div>
-    <div class="status" id="runs-status"></div>
-  </section>
-
-  <section>
-    <div class="toolbar">
-      <h2 style="margin:0">History</h2>
+      <h2 style="margin:0">Runs &amp; hikes</h2>
       <div class="unit-switch activity-filter" role="group" aria-label="Show">
         <button type="button" data-activity="" aria-pressed="true">All</button>
         <button type="button" data-activity="run" aria-pressed="false">Runs</button>
         <button type="button" data-activity="hike" aria-pressed="false">Hikes</button>
       </div>
-      <input type="text" id="search" placeholder="Filter by activity, date, or notes..." />
-      <span class="muted" id="count"></span>
+      <span class="muted" id="runs-count"></span>
     </div>
+    <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
+      The Log, filtered to runs and hikes; edit or delete an entry there. Difficulty is the 1–5
+      scale above and counts as that many WFU. "Auto" is the entry's cell in the difficulty table;
+      pick a number to set it yourself.
+    </p>
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Date</th><th>Activity</th><th>Distance</th><th>Duration</th><th>Pace</th><th>Elevation</th><th>Notes</th><th></th></tr>
+          <tr><th>Date</th><th>Activity</th><th>Entry</th><th>Distance</th><th>Time</th><th>Pace</th><th>Climb</th><th>Difficulty</th><th>WFU</th></tr>
         </thead>
-        <tbody id="cardio-body"></tbody>
+        <tbody id="runs-body"></tbody>
       </table>
     </div>
-    <div style="margin-top:1rem; display:flex; gap:0.5rem;">
-      <button id="load-more">Load more</button>
-    </div>
+    <div class="status" id="runs-status"></div>
   </section>
 </main>
 

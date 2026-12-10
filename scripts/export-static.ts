@@ -7,8 +7,8 @@
 // detection, the set-counting rules, and the dictionary ordering — and any
 // drift between the two would show up as a silently wrong chart.
 //
-// Endpoints with unbounded query parameters (workouts and cardio both accept
-// a free-text `search`) cannot be enumerated, so those are exported in full
+// Endpoints with unbounded query parameters (workouts accepts a free-text
+// `search`) cannot be enumerated, so those are exported in full
 // and static-api.js applies the search and pagination in the browser.
 
 import { readdir, mkdir, rm, writeFile, copyFile } from "node:fs/promises";
@@ -103,18 +103,6 @@ try {
   }
   await write("api/workouts.json", { days, totalDays, totalWorkouts });
 
-  const sessions: unknown[] = [];
-  let cardioTotal = 0;
-  for (let offset = 0; ; offset += 200) {
-    const page = (await get(`/api/cardio?limit=200&offset=${offset}`)) as {
-      sessions: unknown[];
-      total: number;
-    };
-    sessions.push(...page.sessions);
-    cardioTotal = page.total;
-    if (page.sessions.length < 200) break;
-  }
-  await write("api/cardio.json", { sessions, total: cardioTotal });
   await write("api/runs.json", await get("/api/runs"));
   await write("api/difficulty-grid.json", await get("/api/difficulty-grid"));
 
@@ -136,7 +124,7 @@ try {
 
   console.log(
     `Exported ${totalWorkouts} workouts across ${totalDays} days, ` +
-      `${cardioTotal} cardio sessions, ${dictionary.length} exercises to dist/`
+      `${dictionary.length} exercises to dist/`
   );
 } finally {
   server.kill();

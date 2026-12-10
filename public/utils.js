@@ -779,6 +779,230 @@ function activityIconSvg(kind, className = "tier-icon") {
   return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACTIVITY_ICON_PATHS[kind]}</svg>`;
 }
 
+// ---------- runs & hikes ----------
+// A run or hike is a Log entry like any other (Run "R", Hike), and the Runs &
+// Hikes page is the Log filtered to them. Their sets are free text — "1 mile
+// 7:30", "5:39 mile", "4 mile run 9 minute pace", "5.01 km 32:12, 7 m gain"
+// — so distance, time and climb are read out of the words. Anything the
+// reader can't make sense of still shows, just without a pace or an
+// automatic difficulty.
+
+const KM_TO_MI = 0.621371;
+const M_TO_FT = 3.28084;
+const RUN_DISTANCE_UNITS = { mi: 1, mile: 1, miles: 1, km: KM_TO_MI, kms: KM_TO_MI, k: KM_TO_MI };
+const RUN_MINUTE_UNITS = new Set(["min", "mins", "minute", "minutes"]);
+const RUN_SECOND_UNITS = new Set(["s", "sec", "secs", "second", "seconds"]);
+const RUN_WORD_NUMBERS = { half: 0.5, quarter: 0.25 };
+// Same test as the server's RUN_NAME, which picks the entries /api/runs sends.
+const RUN_ENTRY_NAME = /\b(run|running|jog|jogging|mile|miles)\b/i;
+
+// "run", "hike", or null for anything else. Only cardio counts, so a
+// "farmer's carry 1 mile" stays a carry.
+function cardioKind(abbreviation, fullName) {
+  if (classifyFatigueTier(abbreviation, fullName) !== "cardio") return null;
+  if (isHike(abbreviation, fullName)) return "hike";
+  if (abbreviation === "R" || RUN_ENTRY_NAME.test(fullName || "")) return "run";
+  return null;
+}
+
+function clockSeconds(token) {
+  const m = token.match(/^(\d+):(\d{2})(?::(\d{2}))?$/);
+  if (!m) return null;
+  return m[3] ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] * 60 + +m[2];
+}
+
+function runNumber(token) {
+  if (token in RUN_WORD_NUMBERS) return RUN_WORD_NUMBERS[token];
+  return /^\d*\.?\d+$/.test(token) ? Number(token) : null;
+}
+
+// The text as a list of distances (in miles) and times (in seconds; a pace
+// is a time per mile), in the order they were written.
+function runEvents(text) {
+  const tokens = String(text).toLowerCase().replace(/[,;?()]/g, " ").split(/\s+/).filter(Boolean);
+  const events = [];
+  const isPace = (j) => tokens[j] === "pace";
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const next = tokens[i + 1];
+    const clock = clockSeconds(t);
+    if (clock !== null) {
+      let j = i + 1;
+      if (RUN_MINUTE_UNITS.has(tokens[j])) j++;
+      events.push({ time: clock, pace: isPace(j) });
+      i = isPace(j) ? j : j - 1;
+      continue;
+    }
+    const n = runNumber(t);
+    if (n !== null) {
+      if (next in RUN_DISTANCE_UNITS) {
+        events.push({ miles: n * RUN_DISTANCE_UNITS[next] });
+        i++;
+      } else if (RUN_MINUTE_UNITS.has(next)) {
+        events.push({ time: n * 60, pace: isPace(i + 2) });
+        i += isPace(i + 2) ? 2 : 1;
+      } else if (RUN_SECOND_UNITS.has(next)) {
+        events.push({ time: n, pace: false });
+        i++;
+      } else if (/^\d{3,4}$/.test(t) && events.at(-1)?.miles && Number(t.slice(-2)) < 60) {
+        // "1 mile 730": a clock time typed without its colon.
+        events.push({ time: Number(t.slice(0, -2)) * 60 + Number(t.slice(-2)), pace: false });
+      } else if (next && (clockSeconds(next) !== null || (runNumber(next) !== null && RUN_MINUTE_UNITS.has(tokens[i + 2])))) {
+        // ".75 6 min": a bare number right before a time is a distance in miles.
+        events.push({ miles: n });
+      }
+      continue;
+    }
+    // "5:39 mile": a unit with no number in front of it is one of that unit.
+    if (t === "mile" || t === "km") events.push({ miles: RUN_DISTANCE_UNITS[t] });
+  }
+  return events;
+}
+
+// Pairs each distance with the time next to it (before or after). A time
+// with no distance beside it — "w 27 minute stop" — is only counted when the
+// run has no paired segments at all, e.g. "30 minutes".
+function runSegments(text) {
+  const segments = [];
+  let miles = null;
+  let time = null;
+  const pair = () => {
+    segments.push({ miles, seconds: time.pace ? time.time * miles : time.time });
+    miles = null;
+    time = null;
+  };
+  for (const e of runEvents(text)) {
+    if (e.miles !== undefined) {
+      if (miles !== null) segments.push({ miles, seconds: null });
+      miles = e.miles;
+      if (time) pair();
+    } else {
+      if (time && !time.pace) segments.push({ miles: null, seconds: time.time });
+      time = e;
+      if (miles !== null) pair();
+    }
+  }
+  if (miles !== null) segments.push({ miles, seconds: null });
+  if (time && !time.pace) segments.push({ miles: null, seconds: time.time });
+  return segments;
+}
+
+// Distance, time and average pace over the whole entry.
+function runSummary(segments) {
+  const paired = segments.filter((s) => s.miles && s.seconds);
+  const miles = segments.reduce((n, s) => n + (s.miles || 0), 0) || null;
+  const seconds = paired.length
+    ? paired.reduce((n, s) => n + s.seconds, 0)
+    : segments.reduce((n, s) => n + (s.seconds || 0), 0) || null;
+  const pairedMiles = paired.reduce((n, s) => n + s.miles, 0);
+  const pace = paired.length ? paired.reduce((n, s) => n + s.seconds, 0) / pairedMiles : null;
+  return { miles, seconds, pace };
+}
+
+// Sets typed a word at a time ("1 | mile | 7:30") read back as one line;
+// sets that are whole runs on their own are kept apart.
+function cardioText(sets) {
+  const list = sets || [];
+  return list.join(list.every((v) => !/\s/.test(v)) ? " " : ", ");
+}
+
+// Climb, in feet: "800 ft gain", "179 m gain", "gain 300m". Null if none.
+function cardioGainFeet(text) {
+  const t = String(text).toLowerCase();
+  const m =
+    t.match(/(\d+(?:\.\d+)?)\s*(ft|feet|m|meters?|metres?)\s+(?:of\s+)?(?:gain|elevation|elev|climb|vert)/) ||
+    t.match(/(?:gain|elevation|elev|climb|vert)\s*:?\s*(\d+(?:\.\d+)?)\s*(ft|feet|m|meters?|metres?)\b/);
+  if (!m) return null;
+  return m[2].startsWith("f") ? Number(m[1]) : Number(m[1]) * M_TO_FT;
+}
+
+// Distance, time, pace and climb for a Log run or hike.
+function cardioFacts(w) {
+  const text = cardioText(w.sets);
+  let segments = runSegments(text);
+  // "quarter mile interval?" with sets of "1:10": the distance is in the name.
+  if (!segments.some((s) => s.miles) && w.exerciseName) {
+    const named = runEvents(w.exerciseName).find((e) => e.miles);
+    if (named) segments = runSegments(`${named.miles} mi ${text}`);
+  }
+  return { ...runSummary(segments), gainFeet: cardioGainFeet(text) };
+}
+
+// One line of text for a run or hike, the way the Runs & Hikes form saves
+// it to the Log: "5.01 km 32:12, 7 m gain, Night Run".
+function cardioSetText({ distanceValue, distanceUnit, durationSeconds, elevationValue, elevationUnit, notes }) {
+  const parts = [`${distanceValue} ${distanceUnit} ${formatDuration(durationSeconds)}`];
+  if (elevationValue !== null && elevationValue !== undefined) parts.push(`${elevationValue} ${elevationUnit} gain`);
+  if (notes) parts.push(notes);
+  return parts.join(", ");
+}
+
+// ---------- run & hike difficulty ----------
+// Difficulty is how the next day feels, 1 (no impact) to 5 (full effort). A
+// run or hike can have its own; otherwise it takes its cell in the Runs &
+// Hikes page's difficulty tables (distance by pace for runs, by climb for
+// hikes). Bands come from the server (DIFFICULTY_GRIDS in server.ts), keyed
+// by lower edge; run pace bands are (lo, hi], every other band [lo, hi).
+let difficultyGrids = null;
+
+async function loadDifficultyGrids() {
+  try {
+    const res = await fetch("/api/difficulty-grid");
+    if (res.ok) difficultyGrids = await res.json();
+  } catch {
+    // offline — runs and hikes without a difficulty of their own go unranked
+  }
+}
+
+function bandIndex(edges, value, exclusive) {
+  let i = 0;
+  for (let k = 1; k < edges.length; k++) if (exclusive ? value > edges[k] : value >= edges[k]) i = k;
+  return i;
+}
+
+function gridCellFor(kind, miles, y) {
+  const g = difficultyGrids?.[kind];
+  if (!g || !miles || y == null) return null;
+  return { x: g.x[bandIndex(g.x, miles, false)], y: g.y[bandIndex(g.y, y, kind === "run")] };
+}
+
+function gridDifficulty(kind, cell) {
+  if (!cell || !difficultyGrids?.[kind]) return null;
+  return difficultyGrids[kind].cells.find((c) => c.x === cell.x && c.y === cell.y)?.difficulty ?? null;
+}
+
+// A run's cell is its distance and average pace; a hike's, distance and climb.
+function cardioCell(kind, facts) {
+  return gridCellFor(kind, facts.miles, kind === "run" ? facts.pace : facts.gainFeet);
+}
+
+// The 1-5 picker for a run or hike, on the Log and on Runs & Hikes. Its
+// blank option says what the tables would give ("Auto · 2").
+function difficultySelectHtml(w, auto) {
+  const options = [
+    `<option value="">${auto ? `Auto · ${auto}` : "—"}</option>`,
+    ...[1, 2, 3, 4, 5].map((n) => `<option value="${n}"${w.difficulty === n ? " selected" : ""}>${n}</option>`),
+  ];
+  return `<select class="run-difficulty" data-id="${w.id}" title="Difficulty: how the next day feels, 1 no impact to 5 full effort. Counts as that many WFU."
+    aria-label="Difficulty for ${escapeHtml(w.exercise)} on ${escapeHtml(w.date ?? "")}">${options.join("")}</select>`;
+}
+
+async function saveCardioDifficulty(id, difficulty) {
+  const res = await fetch("/api/runs/difficulty", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ source: "log", id, difficulty }),
+  });
+  if (!res.ok) throw new Error((await res.json()).error || "Failed to save");
+}
+
+// The table's difficulty for a Log entry {exercise, exerciseName, sets}, or
+// null when it isn't a run or hike or its cell isn't ranked.
+function autoDifficulty(w) {
+  const kind = cardioKind(w.exercise, w.exerciseName);
+  return kind ? gridDifficulty(kind, cardioCell(kind, cardioFacts(w))) : null;
+}
+
 function isIntervalConditioning(abbreviation, fullName) {
   const text = `${fullName || ""} ${abbreviation || ""}`.toLowerCase();
   return INTERVAL_KEYWORDS.some((w) => text.includes(w));
@@ -909,9 +1133,19 @@ function hasFatigueRating(tier, rating) {
 }
 
 // What one logged workout costs: its rating if it has one, its sets if not.
-function workoutFatigueUnits(sets, abbreviation, fullName, rating) {
+function workoutFatigueUnits(sets, abbreviation, fullName, rating, difficulty) {
   if (hasFatigueRating(classifyFatigueTier(abbreviation, fullName), rating)) return Number(rating);
+  const d = cardioDifficulty({ exercise: abbreviation, exerciseName: fullName, sets, difficulty });
+  if (d) return d;
   return fatigueUnitsFor(sets, abbreviation, fullName);
+}
+
+// A run or hike's difficulty, 1-5, counts as that many WFU: its own if it
+// has one, else its cell's in the difficulty tables. Null for anything that
+// isn't a run or hike, or one with neither, which keeps the cardio rate.
+function cardioDifficulty(w) {
+  if (!cardioKind(w.exercise, w.exerciseName)) return null;
+  return w.difficulty ?? autoDifficulty(w);
 }
 
 // One decimal, but only where it says something: "12", not "12.0".
@@ -934,7 +1168,7 @@ function buildWfuExplainer() {
     `${x("compound")} (jerk, Olympic pulls, other compounds), ${x("technique")} (technique), ` +
     `${x("isolation")} (isolation). Steady-state cardio scores ${x("uncounted")}, ` +
     `intervals ${x("intervals")}, stretching ${x("stretch")}. Those rates, and any one exercise's own, are set in the ` +
-    "Dictionary."
+    "Dictionary. A run or hike counts its difficulty (1 no impact to 5 full effort) as its WFU."
   );
 }
 
@@ -1084,7 +1318,9 @@ function priceVolumeRows(rows, { v2: withV2 = true } = {}) {
     const tier = r.fatigueTier || classifyFatigueTier(r.exercise, r.exerciseName);
     const rate = fatigueMultiplier(r.exercise, r.exerciseName, tier, r.fatigueMultiplier);
     const rated = hasFatigueRating(tier, r.fatigueRating);
-    return { ...r, tier, rate, rated, wfu: rated ? Number(r.fatigueRating) : r.setCount * rate, wfuV2: 0 };
+    const difficulty = rated ? null : cardioDifficulty(r);
+    const wfu = rated ? Number(r.fatigueRating) : difficulty ?? r.setCount * rate;
+    return { ...r, tier, rate, rated: rated || difficulty !== null, wfu, wfuV2: 0 };
   });
   if (!withV2) return { rows: priced, v2: null };
   const v2 = fatigueUnitsV2(priced);
@@ -1158,12 +1394,15 @@ function registerFatigueRates(overrides) {
 // A failure leaves the built-in rates standing, which is the same table the
 // page would have used before any of this existed.
 async function loadFatigueRates() {
+  // Run and hike difficulty is part of WFU, so its tables come along.
+  const grids = loadDifficultyGrids();
   try {
     const res = await fetch("/api/fatigue-rates");
     if (res.ok) registerFatigueRates(await res.json());
   } catch {
     // offline or read-only export without the file — defaults stand
   }
+  await grids;
 }
 
 // ---------- Prilepin's table ----------

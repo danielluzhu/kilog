@@ -80,7 +80,7 @@ function listWorkoutsGrouped(url: URL) {
 
   const workouts = db
     .query(
-      `SELECT id, date, exercise, fatigue_rating FROM workouts
+      `SELECT id, date, exercise, fatigue_rating, difficulty FROM workouts
        WHERE date IN (${datePlaceholders}) ${extraFilter}
        ORDER BY date DESC, id ASC`
     )
@@ -89,6 +89,7 @@ function listWorkoutsGrouped(url: URL) {
     date: string;
     exercise: string;
     fatigue_rating: number | null;
+    difficulty: number | null;
   }[];
 
   const ids = workouts.map((w) => w.id);
@@ -151,6 +152,7 @@ function listWorkoutsGrouped(url: URL) {
       exerciseName: dict.get(w.exercise) || null,
       sets: setsByWorkout.get(w.id) ?? [],
       fatigueRating: w.fatigue_rating,
+      difficulty: w.difficulty,
       ...(withLocations ? { location: locations.get(w.id) ?? null } : {}),
       ...(v2 ? { fatigueV2: v2.get(w.id) ?? 0 } : {}),
     });
@@ -401,6 +403,7 @@ function listVolume() {
       `SELECT w.id, w.date, w.exercise, d.full_name AS exerciseName,
               d.movement_pattern AS movementPattern, d.fatigue_tier AS fatigueTier,
               d.fatigue_multiplier AS fatigueMultiplier, w.fatigue_rating AS fatigueRating,
+              w.difficulty AS difficulty,
               -- In set order: a bare rep count takes the weight of the set
               -- before it, so v2 reads the sets in the order they were done.
               (SELECT GROUP_CONCAT(value, char(31))
@@ -815,141 +818,42 @@ function workoutsOnDate(date: string) {
   };
 }
 
-// ---------- cardio (runs & hikes) ----------
+// ---------- runs & hikes ----------
+// Every run and hike in the Log, for the Runs & Hikes page, which is the Log
+// filtered to them. Their sets are free text ("1 mile 7:30", "5.01 km 32:12,
+// 7 m gain"), read on the page. Small enough to send whole; the page filters
+// and sorts.
 
-const CARDIO_ACTIVITIES = new Set(["run", "hike"]);
-const DISTANCE_UNITS = new Set(["mi", "km"]);
-const ELEVATION_UNITS = new Set(["ft", "m"]);
-
-function listCardioGrouped(url: URL) {
-  const search = url.searchParams.get("search")?.trim();
-  const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
-  const offset = Number(url.searchParams.get("offset") ?? 0);
-
-  // ?activity=run or hike narrows the list to one kind; anything else is all.
-  const activity = url.searchParams.get("activity");
-  const clauses: string[] = [];
-  const searchParams: string[] = [];
-  if (activity && CARDIO_ACTIVITIES.has(activity)) {
-    clauses.push("activity = ?");
-    searchParams.push(activity);
-  }
-  if (search) {
-    clauses.push("(activity LIKE ? OR date LIKE ? OR notes LIKE ?)");
-    searchParams.push(`%${search}%`, `%${search}%`, `%${search}%`);
-  }
-  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-
-  const total = (
-    db.query(`SELECT COUNT(*) as c FROM cardio_sessions ${where}`).get(...searchParams) as {
-      c: number;
-    }
-  ).c;
-
-  const sessions = db
-    .query(
-      `SELECT id, date, activity, distance_value, distance_unit, duration_seconds,
-              elevation_value, elevation_unit, notes
-       FROM cardio_sessions ${where}
-       ORDER BY date DESC, id DESC LIMIT ? OFFSET ?`
-    )
-    .all(...searchParams, limit, offset);
-
-  return { sessions, total };
-}
-
-function readCardioBody(body: any) {
-  const date = normalizeDate(String(body?.date ?? "").trim());
-  const activity = String(body?.activity ?? "").trim().toLowerCase();
-  const distanceValue = Number(body?.distanceValue);
-  const distanceUnit = String(body?.distanceUnit ?? "").trim().toLowerCase();
-  const durationSeconds = Number(body?.durationSeconds);
-  const hasElevation = body?.elevationValue !== undefined && body?.elevationValue !== null && body?.elevationValue !== "";
-  const elevationValue = hasElevation ? Number(body.elevationValue) : null;
-  const elevationUnit = hasElevation ? String(body?.elevationUnit ?? "").trim().toLowerCase() : null;
-  const notes = String(body?.notes ?? "").trim();
-
-  if (!date) throw new Error("date is required");
-  if (!CARDIO_ACTIVITIES.has(activity)) throw new Error("activity must be 'run' or 'hike'");
-  if (!Number.isFinite(distanceValue) || distanceValue <= 0) throw new Error("distance is required");
-  if (!DISTANCE_UNITS.has(distanceUnit)) throw new Error("distance unit must be 'mi' or 'km'");
-  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) throw new Error("duration is required");
-  if (hasElevation) {
-    if (!Number.isFinite(elevationValue) || (elevationValue as number) < 0) {
-      throw new Error("elevation must be a non-negative number");
-    }
-    if (!elevationUnit || !ELEVATION_UNITS.has(elevationUnit)) {
-      throw new Error("elevation unit must be 'ft' or 'm'");
-    }
-  }
-
-  return { date, activity, distanceValue, distanceUnit, durationSeconds, elevationValue, elevationUnit, notes };
-}
-
-function createCardio(body: any) {
-  const c = readCardioBody(body);
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO cardio_sessions
-         (date, activity, distance_value, distance_unit, duration_seconds, elevation_value, elevation_unit, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .run(c.date, c.activity, c.distanceValue, c.distanceUnit, c.durationSeconds, c.elevationValue, c.elevationUnit, c.notes);
-
-  return { id: lastInsertRowid, ...c };
-}
-
-function updateCardio(id: number, body: any) {
-  const c = readCardioBody(body);
-  const exists = db.query("SELECT id FROM cardio_sessions WHERE id = ?").get(id);
-  if (!exists) throw new Error("not found");
-
-  db.prepare(
-    `UPDATE cardio_sessions
-     SET date = ?, activity = ?, distance_value = ?, distance_unit = ?, duration_seconds = ?,
-         elevation_value = ?, elevation_unit = ?, notes = ?
-     WHERE id = ?`
-  ).run(c.date, c.activity, c.distanceValue, c.distanceUnit, c.durationSeconds, c.elevationValue, c.elevationUnit, c.notes, id);
-
-  return { id, ...c };
-}
-
-function deleteCardio(id: number) {
-  const result = db.prepare("DELETE FROM cardio_sessions WHERE id = ?").run(id);
-  if (result.changes === 0) throw new Error("not found");
-}
-
-// ---------- all runs ----------
-// Every run, wherever it was logged: the Log's run exercises (their sets are
-// free text like "1 mile 7:30", read on the page) and the runs saved on the
-// Runs page. Small enough to send whole; the page filters and sorts.
-
-// A Log exercise is a run if it's the Run entry or its name says so.
+// A Log exercise is a run if it's the Run entry or its name says so, and a
+// hike if its name or abbreviation says hike. Mirrored by cardioKind in
+// public/utils.js.
 const RUN_NAME = /\b(run|running|jog|jogging|mile|miles)\b/i;
+const HIKE_NAME = /\bhik(e|es|ing)\b/i;
 
-function runExercises(): Map<string, string> {
+function cardioExercises(): Map<string, { name: string; activity: "run" | "hike" }> {
   const rows = db.query("SELECT abbreviation, full_name FROM exercise_dictionary").all() as {
     abbreviation: string;
     full_name: string;
   }[];
-  const runs = new Map<string, string>();
+  const found = new Map<string, { name: string; activity: "run" | "hike" }>();
   for (const r of rows) {
-    if (r.abbreviation === "R" || RUN_NAME.test(r.full_name)) runs.set(r.abbreviation, r.full_name);
+    if (HIKE_NAME.test(`${r.full_name} ${r.abbreviation}`)) found.set(r.abbreviation, { name: r.full_name, activity: "hike" });
+    else if (r.abbreviation === "R" || RUN_NAME.test(r.full_name)) found.set(r.abbreviation, { name: r.full_name, activity: "run" });
   }
-  return runs;
+  return found;
 }
 
 function listRuns() {
-  const exercises = runExercises();
+  const exercises = cardioExercises();
   const abbrevs = [...exercises.keys()];
-  const logged = abbrevs.length
-    ? (db
-        .query(
-          `SELECT id, date, exercise, difficulty FROM workouts
-           WHERE exercise IN (${abbrevs.map(() => "?").join(", ")})`
-        )
-        .all(...abbrevs) as { id: number; date: string; exercise: string; difficulty: number | null }[])
-    : [];
+  if (!abbrevs.length) return { runs: [] };
+  const logged = db
+    .query(
+      `SELECT id, date, exercise, difficulty, fatigue_rating FROM workouts
+       WHERE exercise IN (${abbrevs.map(() => "?").join(", ")})
+       ORDER BY date DESC, id DESC`
+    )
+    .all(...abbrevs) as { id: number; date: string; exercise: string; difficulty: number | null; fatigue_rating: number | null }[];
   const setsByWorkout = new Map<number, string[]>();
   if (logged.length) {
     const sets = db
@@ -966,53 +870,28 @@ function listRuns() {
     }
   }
 
-  const sessions = db
-    .query(
-      `SELECT id, date, distance_value, distance_unit, duration_seconds, notes, difficulty
-       FROM cardio_sessions WHERE activity = 'run'`
-    )
-    .all() as {
-    id: number;
-    date: string;
-    distance_value: number;
-    distance_unit: string;
-    duration_seconds: number;
-    notes: string;
-    difficulty: number | null;
-  }[];
-
-  const runs = [
-    ...logged.map((w) => ({
-      source: "log",
-      id: w.id,
-      date: w.date,
-      exercise: w.exercise,
-      exerciseName: exercises.get(w.exercise) || null,
-      sets: setsByWorkout.get(w.id) ?? [],
-      difficulty: w.difficulty,
-    })),
-    ...sessions.map((c) => ({
-      source: "cardio",
-      id: c.id,
-      date: c.date,
-      distanceValue: c.distance_value,
-      distanceUnit: c.distance_unit,
-      durationSeconds: c.duration_seconds,
-      notes: c.notes,
-      difficulty: c.difficulty,
-    })),
-  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id));
+  const runs = logged.map((w) => ({
+    id: w.id,
+    date: w.date,
+    exercise: w.exercise,
+    exerciseName: exercises.get(w.exercise)?.name || null,
+    activity: exercises.get(w.exercise)!.activity,
+    sets: setsByWorkout.get(w.id) ?? [],
+    difficulty: w.difficulty,
+    fatigueRating: w.fatigue_rating,
+  }));
 
   return { runs };
 }
 
-const RUN_SOURCES: Record<string, string> = { log: "workouts", cardio: "cardio_sessions" };
+// "source" is kept for older pages; everything is in the Log now.
+const RUN_SOURCES: Record<string, string> = { log: "workouts" };
 const MAX_DIFFICULTY = 5;
 
 function setRunDifficulty(body: any) {
   const table = RUN_SOURCES[String(body?.source ?? "")];
   const id = Number(body?.id);
-  if (!table) throw new Error("source must be 'log' or 'cardio'");
+  if (!table) throw new Error("source must be 'log'");
   if (!Number.isInteger(id)) throw new Error("id is required");
   const raw = body?.difficulty;
   const difficulty = raw === null || raw === undefined || raw === "" ? null : Number(raw);
@@ -1327,21 +1206,6 @@ async function route(req: Request): Promise<Response> {
     if (pathname === "/api/settings" && req.method === "POST") {
       return json(saveSettings(await req.json()));
     }
-    if (pathname === "/api/cardio" && req.method === "GET") {
-      return json(listCardioGrouped(url));
-    }
-    if (pathname === "/api/cardio" && req.method === "POST") {
-      return json(createCardio(await req.json()), { status: 201 });
-    }
-    const cardioMatch = pathname.match(/^\/api\/cardio\/(\d+)$/);
-    if (cardioMatch && req.method === "PUT") {
-      return json(updateCardio(Number(cardioMatch[1]), await req.json()));
-    }
-    if (cardioMatch && req.method === "DELETE") {
-      deleteCardio(Number(cardioMatch[1]));
-      return json({ ok: true });
-    }
-
     if (pathname === "/api/checklist" && req.method === "GET") {
       return json(getChecklist());
     }

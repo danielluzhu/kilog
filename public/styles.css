@@ -2054,3 +2054,7 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 .activity-badge.activity-hike { color: var(--tier-hike); background: color-mix(in srgb, var(--tier-hike) 16%, transparent); }
 .activity-icon { width: 1.05rem; height: 1.05rem; flex: none; }
 .activity-filter { margin-bottom: 0; justify-content: flex-start; }
+
+/* A run or hike's 1-5 difficulty picker, sitting in its Log row after the
+   WFU count. */
+.cell-exercise .run-difficulty { width: auto; margin-left: 0.4rem; padding: 0.1rem 0.4rem; font-size: 0.8rem; min-height: 0; }
