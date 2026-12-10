@@ -27,6 +27,12 @@ function showDistance(miles) {
   return `${Math.round(v * 100) / 100} ${unit}`;
 }
 
+// Dates on this page carry their year: the runs go back years, and "Dec 7"
+// alone doesn't say which.
+function formatDateWithYear(iso) {
+  return formatDate(iso, { month: "short", day: "numeric", year: "numeric" });
+}
+
 // Elevation follows the same switch: feet alongside miles, metres alongside
 // kilometres, whichever unit the entry was typed in.
 const FT_PER_M = 3.28084;
@@ -139,7 +145,7 @@ function rowHtml(s) {
   const elevation =
     s.elevation_value != null ? escapeHtml(showElevation(s.elevation_value, s.elevation_unit)) : '<span class="muted">—</span>';
   return `
-    <td>${escapeHtml(formatShortDate(s.date))}</td>
+    <td>${escapeHtml(formatDateWithYear(s.date))}</td>
     <td>${escapeHtml(ACTIVITY_LABELS[s.activity] || s.activity)}</td>
     <td>${escapeHtml(showDistance(miles))}</td>
     <td>${escapeHtml(formatDuration(s.duration_seconds))}</td>
@@ -596,7 +602,7 @@ function runRowHtml(run) {
   const text = runText(run);
   const dash = '<span class="muted">—</span>';
   return `<tr>
-    <td>${escapeHtml(formatShortDate(run.date))}</td>
+    <td>${escapeHtml(formatDateWithYear(run.date))}</td>
     <td>${text ? escapeHtml(text) : dash}${
       run.source === "cardio" ? ' <span class="muted">(logged here)</span>' : ""
     }</td>
