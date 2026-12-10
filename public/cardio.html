@@ -98,16 +98,34 @@
   </section>
 
   <section class="card">
+    <h2 style="margin-top:0">Difficulty tables</h2>
+    <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
+      Rank each cell from 1 (easy) to 5 (all-out): tap it to step through 1–5 and back to blank.
+      A run with no difficulty of its own takes its cell's as its "Auto". The small number is how
+      many of your runs or hikes land there.
+    </p>
+    <div class="diff-grids">
+      <figure class="diff-grid-wrap">
+        <figcaption>Runs <span class="muted">· distance × speed</span></figcaption>
+        <div class="table-scroll"><table class="diff-grid" id="run-grid"></table></div>
+      </figure>
+      <figure class="diff-grid-wrap">
+        <figcaption>Hikes <span class="muted">· distance × elevation gain</span></figcaption>
+        <div class="table-scroll"><table class="diff-grid" id="hike-grid"></table></div>
+      </figure>
+    </div>
+    <div class="status" id="grid-status"></div>
+  </section>
+
+  <section class="card">
     <div class="toolbar">
       <h2 style="margin:0">All runs</h2>
       <span class="muted" id="runs-count"></span>
     </div>
     <p class="muted" style="margin:0.25rem 0 0.75rem; font-size:0.9rem;">
-      Every run, from the Log and from this page. Difficulty runs 1 to 5: <strong>1</strong> an
-      easy warm-up or cool-down (8:00/mi or slower, under 10 minutes), <strong>2</strong> easy but
-      longer, <strong>3</strong> a long easy run or a steady 7:00–8:00/mi, <strong>4</strong>
-      6:00–7:00/mi, <strong>5</strong> faster than 6:00/mi, like a mile trial. "Auto" is the
-      page's guess from the pace and time; pick a number to set it yourself.
+      Every run, from the Log and from this page. Difficulty runs 1 (easy) to 5 (all-out).
+      "Auto" is what the run's cell in the difficulty table says, from its distance and average
+      pace; pick a number to set it yourself.
     </p>
     <div class="table-scroll">
       <table>

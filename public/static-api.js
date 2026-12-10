@@ -123,6 +123,7 @@
       if (path === "workouts") return listWorkouts(url.searchParams);
       if (path === "cardio") return listCardio(url.searchParams);
       if (path === "runs") return json(await load("runs"));
+      if (path === "difficulty-grid") return json(await load("difficulty-grid"));
 
       const onDate = path.match(/^workouts\/on\/(\d{4}-\d{2}-\d{2})$/);
       if (onDate) return json(await load(`on/${onDate[1]}`));

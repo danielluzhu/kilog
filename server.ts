@@ -1013,6 +1013,75 @@ function setRunDifficulty(body: any) {
   return { source: body.source, id, difficulty };
 }
 
+// ---------- difficulty tables ----------
+// A grid per activity on the Runs page: distance across, and speed (runs) or
+// elevation gain (hikes) up the side. Each cell holds the difficulty for
+// anything that lands in it, and a run with no difficulty of its own takes
+// its cell's. Bands are keyed by their lower edge.
+//   Runs: miles x pace. A pace band (lo, hi] — "slower than 7:30" puts a
+//   7:30 run in the band above. Distance bands are [lo, hi).
+//   Hikes: miles x feet of gain, both [lo, hi).
+const DIFFICULTY_GRIDS = {
+  run: { x: [0, 1.5, 3, 5, 7, 10], y: [0, 360, 390, 420, 450, 480, 540, 600] },
+  hike: { x: [0, 2, 4, 6, 8, 12], y: [0, 500, 1000, 2000, 3000, 4500] },
+} as const;
+
+// First filled in from the rules the table started with: under 1.5 mi and slower than
+// 7:30/mi is a 1; slower than 8:00/mi and under 5 mi is a 2.
+const DIFFICULTY_GRID_SEED: [string, number, number, number][] = [
+  ...[450, 480, 540, 600].map((y) => ["run", 0, y, 1] as [string, number, number, number]),
+  ...[1.5, 3].flatMap((x) => [480, 540, 600].map((y) => ["run", x, y, 2] as [string, number, number, number])),
+];
+if (!db.query("SELECT 1 FROM difficulty_grid LIMIT 1").get()) {
+  const insert = db.prepare("INSERT INTO difficulty_grid (activity, x_lo, y_lo, difficulty) VALUES (?, ?, ?, ?)");
+  for (const row of DIFFICULTY_GRID_SEED) insert.run(...row);
+}
+
+function getDifficultyGrids() {
+  const rows = db.query("SELECT activity, x_lo, y_lo, difficulty FROM difficulty_grid").all() as {
+    activity: string;
+    x_lo: number;
+    y_lo: number;
+    difficulty: number;
+  }[];
+  return Object.fromEntries(
+    Object.entries(DIFFICULTY_GRIDS).map(([activity, bands]) => [
+      activity,
+      {
+        x: bands.x,
+        y: bands.y,
+        cells: rows
+          .filter((r) => r.activity === activity)
+          .map((r) => ({ x: r.x_lo, y: r.y_lo, difficulty: r.difficulty })),
+      },
+    ])
+  );
+}
+
+function setDifficultyCell(body: any) {
+  const activity = String(body?.activity ?? "") as keyof typeof DIFFICULTY_GRIDS;
+  const bands = DIFFICULTY_GRIDS[activity];
+  if (!bands) throw new Error("activity must be 'run' or 'hike'");
+  const x = Number(body?.x);
+  const y = Number(body?.y);
+  if (!(bands.x as readonly number[]).includes(x)) throw new Error("x must be a distance band's lower edge");
+  if (!(bands.y as readonly number[]).includes(y)) throw new Error("y must be a band's lower edge");
+  const raw = body?.difficulty;
+  const difficulty = raw === null || raw === undefined || raw === "" ? null : Number(raw);
+  if (difficulty !== null && !(Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= MAX_DIFFICULTY)) {
+    throw new Error(`difficulty must be a whole number from 1 to ${MAX_DIFFICULTY}, or empty`);
+  }
+  if (difficulty === null) {
+    db.prepare("DELETE FROM difficulty_grid WHERE activity = ? AND x_lo = ? AND y_lo = ?").run(activity, x, y);
+  } else {
+    db.prepare(
+      `INSERT INTO difficulty_grid (activity, x_lo, y_lo, difficulty) VALUES (?, ?, ?, ?)
+       ON CONFLICT(activity, x_lo, y_lo) DO UPDATE SET difficulty = excluded.difficulty`
+    ).run(activity, x, y, difficulty);
+  }
+  return { activity, x, y, difficulty };
+}
+
 // ---------- settings (private) ----------
 // Your current location: a place name and its time zone, set on the Log and
 // kept until you change it. The time zone is where "today" ends (see
@@ -1274,6 +1343,13 @@ async function route(req: Request): Promise<Response> {
     }
     if (pathname === "/api/runs/difficulty" && req.method === "POST") {
       return json(setRunDifficulty(await req.json()));
+    }
+
+    if (pathname === "/api/difficulty-grid" && req.method === "GET") {
+      return json(getDifficultyGrids());
+    }
+    if (pathname === "/api/difficulty-grid" && req.method === "POST") {
+      return json(setDifficultyCell(await req.json()));
     }
 
     if (pathname === "/api/fatigue-rates" && req.method === "GET") {

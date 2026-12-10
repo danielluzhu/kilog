@@ -116,6 +116,7 @@ try {
   }
   await write("api/cardio.json", { sessions, total: cardioTotal });
   await write("api/runs.json", await get("/api/runs"));
+  await write("api/difficulty-grid.json", await get("/api/difficulty-grid"));
 
   // ---------- per-key endpoints ----------
 

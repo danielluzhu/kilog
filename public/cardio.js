@@ -221,9 +221,6 @@ $("#search").addEventListener("input", (e) => {
   }, 250);
 });
 
-refreshLog();
-refreshRuns();
-
 // ---------- all runs ----------
 // Runs logged on the Log are free text — "1 mile 7:30", "5:39 mile",
 // "4 mile run 9 minute pace", "Half mile 3 minutes, 1 mile 7:30" — so their
@@ -332,17 +329,164 @@ function runSummary(segments) {
   return { miles, seconds, pace, fastest };
 }
 
-// The suggested difficulty, from the fastest pace and the time on feet.
-// Null when there's no pace to go by.
-function runDifficulty({ fastest, seconds }) {
-  if (!fastest) return null;
-  if (fastest < 6 * 60) return 5;
-  if (fastest < 7 * 60) return 4;
-  if (fastest < 8 * 60) return 3;
-  if (seconds >= 30 * 60) return 3;
-  if (seconds >= 10 * 60) return 2;
-  return 1;
+// ---------- difficulty tables ----------
+// Bands come from the server (see DIFFICULTY_GRIDS in server.ts), each keyed
+// by its lower edge. Run pace bands are (lo, hi] — "slower than 7:30" — and
+// every other band is [lo, hi).
+
+const M_TO_FT = 3.28084;
+let grids = null;
+
+function bandIndex(edges, value, exclusive) {
+  let i = 0;
+  for (let k = 1; k < edges.length; k++) if (exclusive ? value > edges[k] : value >= edges[k]) i = k;
+  return i;
 }
+
+function gridCellFor(activity, miles, y) {
+  const g = grids?.[activity];
+  if (!g || !miles || y == null) return null;
+  return { x: g.x[bandIndex(g.x, miles, false)], y: g.y[bandIndex(g.y, y, activity === "run")] };
+}
+
+function gridDifficulty(activity, cell) {
+  if (!cell) return null;
+  return grids[activity].cells.find((c) => c.x === cell.x && c.y === cell.y)?.difficulty ?? null;
+}
+
+// A run's cell, by its distance and average pace. Null when either is missing.
+function runCell(f) {
+  return gridCellFor("run", f.miles, f.pace);
+}
+
+function hikeCell(s) {
+  if (s.elevation_value == null) return null;
+  const miles = s.distance_value * (s.distance_unit === "km" ? KM_TO_MI : 1);
+  const feet = s.elevation_value * (s.elevation_unit === "m" ? M_TO_FT : 1);
+  return gridCellFor("hike", miles, feet);
+}
+
+function clock(sec) {
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+// Short band labels, so a six-column table still fits a phone: the units go
+// in the axis titles.
+function bandLabels(edges, fmt) {
+  return edges.map((lo, i) => {
+    const hi = edges[i + 1];
+    if (i === 0) return `<${fmt(hi)}`;
+    if (hi === undefined) return `${fmt(lo)}+`;
+    return `${fmt(lo)}–${fmt(hi)}`;
+  });
+}
+
+const thousands = (n) => (n >= 1000 ? `${n / 1000}k` : String(n));
+
+const GRID_AXES = {
+  run: {
+    xLabels: (x) => bandLabels(x, String),
+    // Fastest at the top: speed goes up the side. A pace band is (lo, hi].
+    yLabels: (y) => y.map((lo, i) => (i === 0 ? `≤${clock(y[1])}` : i === y.length - 1 ? `>${clock(lo)}` : `${clock(lo)}–${clock(y[i + 1])}`)),
+    yTitle: "Pace /mi ↑ faster",
+    xTitle: "Distance (mi) →",
+    noun: "run",
+  },
+  hike: {
+    xLabels: (x) => bandLabels(x, String),
+    yLabels: (y) => bandLabels(y, thousands),
+    yTitle: "Gain (ft) ↑",
+    xTitle: "Distance (mi) →",
+    noun: "hike",
+  },
+};
+
+function renderGrid(activity, counts) {
+  const g = grids[activity];
+  const axes = GRID_AXES[activity];
+  const xLabels = axes.xLabels(g.x);
+  const yLabels = axes.yLabels(g.y);
+  const rowOrder = activity === "run" ? g.y.map((_, i) => i) : g.y.map((_, i) => g.y.length - 1 - i);
+  const rows = rowOrder.map((yi) => {
+    const y = g.y[yi];
+    const cells = g.x.map((x, xi) => {
+      const d = gridDifficulty(activity, { x, y });
+      const n = counts.get(`${x}|${y}`) || 0;
+      const where = `${xLabels[xi]}, ${yLabels[yi]}`;
+      const label = `${where}: ${d ? `difficulty ${d}` : "not ranked"}${n ? `, ${n} ${axes.noun}${n === 1 ? "" : "s"}` : ""}`;
+      return `<td><button type="button" class="diff-cell${d ? ` diff-${d}` : ""}" data-activity="${activity}" data-x="${x}" data-y="${y}"
+        title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"><span class="diff-value">${d ?? ""}</span>${
+        n ? `<span class="diff-count">${n}</span>` : ""
+      }</button></td>`;
+    });
+    return `<tr><th scope="row">${escapeHtml(yLabels[yi])}</th>${cells.join("")}</tr>`;
+  });
+  $(`#${activity}-grid`).innerHTML = `
+    <thead><tr><th class="diff-axis">${escapeHtml(axes.yTitle)}</th>${
+      xLabels.map((l) => `<th scope="col">${escapeHtml(l)}</th>`).join("")
+    }</tr></thead>
+    <tbody>${rows.join("")}</tbody>
+    <tfoot><tr><td></td><td colspan="${g.x.length}" class="muted diff-axis">${escapeHtml(axes.xTitle)}</td></tr></tfoot>`;
+}
+
+let lastRuns = [];
+let lastHikes = [];
+
+function renderGrids() {
+  if (!grids) return;
+  const tally = (cells) => {
+    const m = new Map();
+    for (const c of cells) if (c) m.set(`${c.x}|${c.y}`, (m.get(`${c.x}|${c.y}`) || 0) + 1);
+    return m;
+  };
+  renderGrid("run", tally(lastRuns.map((r) => runCell(runFacts(r)))));
+  renderGrid("hike", tally(lastHikes.map(hikeCell)));
+}
+
+async function loadGrids() {
+  const res = await fetch("/api/difficulty-grid");
+  if (!res.ok) throw new Error("Couldn't load the difficulty tables.");
+  grids = await res.json();
+}
+
+async function loadHikes() {
+  const res = await fetch("/api/cardio?limit=200&search=hike");
+  if (!res.ok) return;
+  lastHikes = (await res.json()).sessions.filter((s) => s.activity === "hike");
+}
+
+document.querySelector(".diff-grids").addEventListener("click", async (e) => {
+  const btn = e.target.closest(".diff-cell");
+  if (!btn) return;
+  const { activity } = btn.dataset;
+  const x = Number(btn.dataset.x);
+  const y = Number(btn.dataset.y);
+  const current = gridDifficulty(activity, { x, y });
+  const next = current === null ? 1 : current >= 5 ? null : current + 1;
+  const status = $("#grid-status");
+  status.textContent = "";
+  status.className = "status";
+  // Shown straight away; put back if the save fails.
+  const cells = grids[activity].cells.filter((c) => !(c.x === x && c.y === y));
+  const before = grids[activity].cells;
+  grids[activity].cells = next === null ? cells : [...cells, { x, y, difficulty: next }];
+  renderGrids();
+  renderRunRows();
+  try {
+    const res = await fetch("/api/difficulty-grid", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ activity, x, y, difficulty: next }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || "Failed to save");
+  } catch (err) {
+    grids[activity].cells = before;
+    renderGrids();
+    renderRunRows();
+    status.textContent = err.message;
+    status.className = "status err";
+  }
+});
 
 function runText(run) {
   if (run.source === "cardio") return run.notes || "";
@@ -379,7 +523,7 @@ function difficultySelect(run, auto) {
 
 function runRowHtml(run) {
   const f = runFacts(run);
-  const auto = runDifficulty(f);
+  const auto = gridDifficulty("run", runCell(f));
   const text = runText(run);
   const dash = '<span class="muted">—</span>';
   return `<tr>
@@ -394,14 +538,19 @@ function runRowHtml(run) {
   </tr>`;
 }
 
+function renderRunRows() {
+  $("#runs-body").innerHTML = lastRuns.map(runRowHtml).join("");
+  $("#runs-count").textContent = `${lastRuns.length} runs`;
+}
+
 async function refreshRuns() {
   const status = $("#runs-status");
   try {
-    const res = await fetch("/api/runs");
+    const [res] = await Promise.all([fetch("/api/runs"), grids ? null : loadGrids(), loadHikes()]);
     if (!res.ok) throw new Error("Couldn't load the runs.");
-    const { runs } = await res.json();
-    $("#runs-body").innerHTML = runs.map(runRowHtml).join("");
-    $("#runs-count").textContent = `${runs.length} runs`;
+    lastRuns = (await res.json()).runs;
+    renderRunRows();
+    renderGrids();
   } catch (err) {
     status.textContent = err.message;
     status.className = "status err";
@@ -431,3 +580,7 @@ $("#runs-body").addEventListener("change", async (e) => {
     await refreshRuns();
   }
 });
+
+// Last, so everything above is defined before the first load uses it.
+refreshLog();
+refreshRuns();

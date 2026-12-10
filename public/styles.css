@@ -1957,3 +1957,45 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 @media (max-width: 359px) {
   header h1, header h1 .app-icon-link { font-size: 0; gap: 0; }
 }
+
+/* ---------- difficulty tables (Runs & Hikes) ---------- */
+.diff-grids { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+.diff-grid-wrap { margin: 0; min-width: 0; }
+.diff-grid-wrap figcaption { font-weight: 600; margin-bottom: 0.4rem; }
+.diff-grid { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 0.78rem; }
+.diff-grid th, .diff-grid td { padding: 0; border: none; background: none; text-transform: none; letter-spacing: normal; font-size: 0.74rem; vertical-align: middle; }
+.diff-grid thead th { font-weight: 500; color: var(--muted); text-align: center; padding: 0 0.15rem 0.25rem; vertical-align: bottom; line-height: 1.2; }
+.diff-grid th[scope="row"] { font-weight: 500; color: var(--muted); text-align: right; white-space: nowrap; padding-right: 0.4rem; font-variant-numeric: tabular-nums; }
+.diff-grid thead th.diff-axis { text-align: right; padding-right: 0.4rem; color: var(--fg); }
+.diff-grid tfoot td.diff-axis { text-align: center; padding-top: 0.25rem; }
+.diff-cell {
+  position: relative;
+  width: 100%;
+  min-width: 2.1rem;
+  height: 2.2rem;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent);
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-shadow: none;
+}
+.diff-cell:hover { border-color: var(--accent); }
+.diff-cell.diff-1, .diff-cell.diff-2, .diff-cell.diff-3, .diff-cell.diff-4, .diff-cell.diff-5 { border-style: solid; border-color: transparent; }
+.diff-cell.diff-1 { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.diff-cell.diff-2 { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.diff-cell.diff-3 { background: color-mix(in srgb, var(--accent) 48%, transparent); }
+.diff-cell.diff-4 { background: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--accent-fg); }
+.diff-cell.diff-5 { background: var(--accent); color: var(--accent-fg); }
+.diff-count {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.75;
+}

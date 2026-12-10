@@ -63,6 +63,18 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_cardio_date ON cardio_sessions(date);
 
+  -- The Runs page's difficulty tables: one cell per distance band (x_lo, in
+  -- miles) and pace band (runs: y_lo in seconds per mile) or elevation-gain
+  -- band (hikes: y_lo in feet), keyed by each band's lower edge. A missing
+  -- row is a cell not ranked yet. The bands themselves live in server.ts.
+  CREATE TABLE IF NOT EXISTS difficulty_grid (
+    activity TEXT NOT NULL,
+    x_lo REAL NOT NULL,
+    y_lo REAL NOT NULL,
+    difficulty INTEGER NOT NULL,
+    PRIMARY KEY (activity, x_lo, y_lo)
+  );
+
   -- What one counted set costs in weighted fatigue units, per fatigue rate
   -- (the Dictionary's "Default WFU per set" panel). Only rates that have
   -- been changed have a row: a missing one means the built-in default in
