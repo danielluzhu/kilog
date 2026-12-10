@@ -762,6 +762,23 @@ function isStretch(abbreviation, fullName) {
   return abbreviationMentions(abbreviation, STRETCH_KEYWORDS);
 }
 
+// A hike rather than a run. Both are cardio and cost the same, but the Log
+// and the Runs & Hikes page show them apart.
+function isHike(abbreviation, fullName) {
+  return /\bhik(e|es|ing)\b/i.test(`${fullName || ""} ${abbreviation || ""}`);
+}
+
+// Line icons for the two, drawn in currentColor so they take the colour of
+// whatever they sit in: a running shoe, and a mountain with a snow line.
+const ACTIVITY_ICON_PATHS = {
+  run: '<path d="M3 16.5V10.5q3 1.5 5.5-.5l1.5-2.5 2 1q1.5 3.5 6 4.5 3 .7 3.5 3.5z"/><path d="M2.5 16.5h19a1 1 0 0 1 0 0q0 2.5-2.5 2.5H4.5a2 2 0 0 1-2-2z"/><path d="M11 11l1.8-1.2M12.6 12.6l1.8-1.2"/>',
+  hike: '<path d="M2 20 9.5 7l4 6.5 2.5-3.5L22 20z"/><path d="M7.2 11l1.6 1.2 1.4-1.2 1.4 1"/>',
+};
+
+function activityIconSvg(kind, className = "tier-icon") {
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACTIVITY_ICON_PATHS[kind]}</svg>`;
+}
+
 function isIntervalConditioning(abbreviation, fullName) {
   const text = `${fullName || ""} ${abbreviation || ""}`.toLowerCase();
   return INTERVAL_KEYWORDS.some((w) => text.includes(w));

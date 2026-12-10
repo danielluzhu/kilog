@@ -782,6 +782,8 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
   --tier-isolation: var(--muted);
   --tier-technique: #c98500;
   --tier-cardio: #199e70;
+  /* Hikes are cardio, in an earth brown so they read apart from runs. */
+  --tier-hike: #c08a5b;
   --tier-stretch: #a67fe0;
 }
 @media (prefers-color-scheme: light) {
@@ -790,6 +792,7 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
     --tier-compound: #2a78d6;
     --tier-technique: #eda100;
     --tier-cardio: #1baf7a;
+    --tier-hike: #8f5f33;
     --tier-stretch: #8457cc;
   }
 }
@@ -2012,3 +2015,11 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 @media (max-width: 480px) {
   .diff-grid .diff-cell { width: 2.05rem; }
 }
+
+/* Run / Hike badges in the Runs & Hikes History, in the Log's run and hike
+   colours, and the All / Runs / Hikes filter beside its heading. */
+.activity-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; font-size: 0.85rem; padding: 0.1rem 0.55rem 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+.activity-badge.activity-run { color: var(--tier-cardio); background: color-mix(in srgb, var(--tier-cardio) 14%, transparent); }
+.activity-badge.activity-hike { color: var(--tier-hike); background: color-mix(in srgb, var(--tier-hike) 16%, transparent); }
+.activity-icon { width: 1.05rem; height: 1.05rem; flex: none; }
+.activity-filter { margin-bottom: 0; justify-content: flex-start; }

@@ -826,8 +826,19 @@ function listCardioGrouped(url: URL) {
   const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
   const offset = Number(url.searchParams.get("offset") ?? 0);
 
-  const where = search ? "WHERE activity LIKE ? OR date LIKE ? OR notes LIKE ?" : "";
-  const searchParams = search ? [`%${search}%`, `%${search}%`, `%${search}%`] : [];
+  // ?activity=run or hike narrows the list to one kind; anything else is all.
+  const activity = url.searchParams.get("activity");
+  const clauses: string[] = [];
+  const searchParams: string[] = [];
+  if (activity && CARDIO_ACTIVITIES.has(activity)) {
+    clauses.push("activity = ?");
+    searchParams.push(activity);
+  }
+  if (search) {
+    clauses.push("(activity LIKE ? OR date LIKE ? OR notes LIKE ?)");
+    searchParams.push(`%${search}%`, `%${search}%`, `%${search}%`);
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
 
   const total = (
     db.query(`SELECT COUNT(*) as c FROM cardio_sessions ${where}`).get(...searchParams) as {

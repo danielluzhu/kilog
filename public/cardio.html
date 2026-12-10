@@ -149,6 +149,11 @@
   <section>
     <div class="toolbar">
       <h2 style="margin:0">History</h2>
+      <div class="unit-switch activity-filter" role="group" aria-label="Show">
+        <button type="button" data-activity="" aria-pressed="true">All</button>
+        <button type="button" data-activity="run" aria-pressed="false">Runs</button>
+        <button type="button" data-activity="hike" aria-pressed="false">Hikes</button>
+      </div>
       <input type="text" id="search" placeholder="Filter by activity, date, or notes..." />
       <span class="muted" id="count"></span>
     </div>

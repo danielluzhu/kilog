@@ -48,7 +48,7 @@ function showPace(secPerMile) {
 }
 
 function renderUnitSwitch() {
-  for (const b of document.querySelectorAll(".unit-switch button")) {
+  for (const b of document.querySelectorAll(".unit-switch button[data-unit]")) {
     b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
   }
   $("#distance-unit").value = unit;
@@ -130,13 +130,23 @@ $("#add-form").addEventListener("submit", async (e) => {
 const PAGE_SIZE = 20;
 let offset = 0;
 let currentSearch = "";
+let currentActivity = "";
 
 async function fetchLog(reset) {
   if (reset) offset = 0;
   const params = new URLSearchParams({ limit: PAGE_SIZE, offset });
   if (currentSearch) params.set("search", currentSearch);
+  if (currentActivity) params.set("activity", currentActivity);
   const res = await fetch(`/api/cardio?${params}`);
   return res.json();
+}
+
+// Run or Hike, as a coloured badge with its icon, so the two read apart down
+// the History table.
+function activityBadge(activity) {
+  const label = escapeHtml(ACTIVITY_LABELS[activity] || activity);
+  if (!ACTIVITY_ICON_PATHS[activity]) return label;
+  return `<span class="activity-badge activity-${activity}">${activityIconSvg(activity, "activity-icon")}${label}</span>`;
 }
 
 function rowHtml(s) {
@@ -146,7 +156,7 @@ function rowHtml(s) {
     s.elevation_value != null ? escapeHtml(showElevation(s.elevation_value, s.elevation_unit)) : '<span class="muted">—</span>';
   return `
     <td>${escapeHtml(formatDateWithYear(s.date))}</td>
-    <td>${escapeHtml(ACTIVITY_LABELS[s.activity] || s.activity)}</td>
+    <td>${activityBadge(s.activity)}</td>
     <td>${escapeHtml(showDistance(miles))}</td>
     <td>${escapeHtml(formatDuration(s.duration_seconds))}</td>
     <td class="muted">${pace ? escapeHtml(pace) : "—"}</td>
@@ -276,6 +286,16 @@ $("#load-more").addEventListener("click", async () => {
   renderRows(sessions, true);
   offset += sessions.length;
   $("#load-more").style.display = offset >= total ? "none" : "";
+});
+
+document.querySelector(".activity-filter").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-activity]");
+  if (!b || b.dataset.activity === currentActivity) return;
+  currentActivity = b.dataset.activity;
+  for (const x of document.querySelectorAll(".activity-filter button")) {
+    x.setAttribute("aria-pressed", String(x === b));
+  }
+  refreshLog();
 });
 
 let searchTimer;

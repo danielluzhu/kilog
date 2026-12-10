@@ -81,20 +81,18 @@
     const search = params.get("search")?.trim().toLowerCase();
     const limit = Math.min(Number(params.get("limit") ?? 20), 200);
     const offset = Number(params.get("offset") ?? 0);
+    const activity = params.get("activity");
     const all = await load("cardio");
 
-    const sessions = search
-      ? all.sessions.filter(
-          (s) =>
-            matches(s.activity, search) ||
-            matches(s.date, search) ||
-            matches(s.notes, search)
-        )
-      : all.sessions;
+    const sessions = all.sessions.filter(
+      (s) =>
+        (!activity || s.activity === activity) &&
+        (!search || matches(s.activity, search) || matches(s.date, search) || matches(s.notes, search))
+    );
 
     return json({
       sessions: sessions.slice(offset, offset + limit),
-      total: search ? sessions.length : all.total,
+      total: search || activity ? sessions.length : all.total,
     });
   }
 
