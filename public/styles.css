@@ -1999,3 +1999,9 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
   font-weight: 600;
   opacity: 0.75;
 }
+
+/* The Runs & Hikes page's mi/km switch. */
+.unit-switch { display: flex; justify-content: flex-end; align-items: center; gap: 0.3rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
+.unit-switch span { margin-right: 0.2rem; }
+.unit-switch button { padding: 0.25rem 0.75rem; font-weight: 600; }
+.unit-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }

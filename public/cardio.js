@@ -5,6 +5,54 @@ dateInput.value = todayIso();
 
 const ACTIVITY_LABELS = { run: "Run", hike: "Hike" };
 
+// ---------- miles or kilometres ----------
+// One switch for the whole page: every distance and pace shown — the
+// tables, the difficulty grids and the form's default unit — reads in the
+// chosen unit. What's stored is untouched; an entry keeps the unit it was
+// typed in, and the edit boxes still show that.
+const UNIT_KEY = "kilog.cardio.distanceUnit";
+const MI_PER_KM = 0.621371;
+let unit = "mi";
+try {
+  if (localStorage.getItem(UNIT_KEY) === "km") unit = "km";
+} catch {}
+
+function toMiles(value, from) {
+  return from === "km" ? value * MI_PER_KM : value;
+}
+
+// A distance given in miles, in the page's unit.
+function showDistance(miles) {
+  const v = unit === "km" ? miles / MI_PER_KM : miles;
+  return `${Math.round(v * 100) / 100} ${unit}`;
+}
+
+// A pace given in seconds per mile, in the page's unit.
+function showPace(secPerMile) {
+  return formatPace(unit === "km" ? secPerMile * MI_PER_KM : secPerMile, 1, unit);
+}
+
+function renderUnitSwitch() {
+  for (const b of document.querySelectorAll(".unit-switch button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
+  }
+  $("#distance-unit").value = unit;
+}
+
+document.querySelector(".unit-switch").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-unit]");
+  if (!b || b.dataset.unit === unit) return;
+  unit = b.dataset.unit;
+  try {
+    localStorage.setItem(UNIT_KEY, unit);
+  } catch {}
+  renderUnitSwitch();
+  refreshLog();
+  renderRunRows();
+  renderGrids();
+});
+renderUnitSwitch();
+
 $("#add-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const status = $("#add-status");
@@ -76,12 +124,13 @@ async function fetchLog(reset) {
 }
 
 function rowHtml(s) {
-  const pace = formatPace(s.duration_seconds, s.distance_value, s.distance_unit);
+  const miles = toMiles(s.distance_value, s.distance_unit);
+  const pace = miles ? showPace(s.duration_seconds / miles) : null;
   const elevation = s.elevation_value != null ? `${s.elevation_value} ${s.elevation_unit}` : '<span class="muted">—</span>';
   return `
     <td>${escapeHtml(formatShortDate(s.date))}</td>
     <td>${escapeHtml(ACTIVITY_LABELS[s.activity] || s.activity)}</td>
-    <td>${s.distance_value} ${escapeHtml(s.distance_unit)}</td>
+    <td>${escapeHtml(showDistance(miles))}</td>
     <td>${escapeHtml(formatDuration(s.duration_seconds))}</td>
     <td class="muted">${pace ? escapeHtml(pace) : "—"}</td>
     <td>${elevation}</td>
@@ -383,21 +432,26 @@ function bandLabels(edges, fmt) {
 
 const thousands = (n) => (n >= 1000 ? `${n / 1000}k` : String(n));
 
+// Band edges are kept in miles and seconds per mile; these read them out in
+// the page's unit, so 1.5 mi shows as 2.4 km and 7:30/mi as 4:40/km.
+const bandDistance = (mi) => String(unit === "km" ? Math.round((mi / MI_PER_KM) * 10) / 10 : mi);
+const bandPace = (secPerMile) => clock(Math.round(unit === "km" ? secPerMile * MI_PER_KM : secPerMile));
+
 const GRID_AXES = {
   run: {
-    xLabels: (x) => bandLabels(x, String),
+    xLabels: (x) => bandLabels(x, bandDistance),
     // Easiest in the top-left corner: slowest at the top, speeding up down the
     // side. A pace band is (lo, hi].
-    yLabels: (y) => y.map((lo, i) => (i === 0 ? `≤${clock(y[1])}` : i === y.length - 1 ? `>${clock(lo)}` : `${clock(lo)}–${clock(y[i + 1])}`)),
-    yTitle: "Pace /mi ↓ faster",
-    xTitle: "Distance (mi) →",
+    yLabels: (y) => y.map((lo, i) => (i === 0 ? `≤${bandPace(y[1])}` : i === y.length - 1 ? `>${bandPace(lo)}` : `${bandPace(lo)}–${bandPace(y[i + 1])}`)),
+    yTitle: () => `Pace /${unit} ↓ faster`,
+    xTitle: () => `Distance (${unit}) →`,
     noun: "run",
   },
   hike: {
-    xLabels: (x) => bandLabels(x, String),
+    xLabels: (x) => bandLabels(x, bandDistance),
     yLabels: (y) => bandLabels(y, thousands),
-    yTitle: "Gain (ft) ↓ more",
-    xTitle: "Distance (mi) →",
+    yTitle: () => "Gain (ft) ↓ more",
+    xTitle: () => `Distance (${unit}) →`,
     noun: "hike",
   },
 };
@@ -425,11 +479,11 @@ function renderGrid(activity, counts) {
     return `<tr><th scope="row">${escapeHtml(yLabels[yi])}</th>${cells.join("")}</tr>`;
   });
   $(`#${activity}-grid`).innerHTML = `
-    <thead><tr><th class="diff-axis">${escapeHtml(axes.yTitle)}</th>${
+    <thead><tr><th class="diff-axis">${escapeHtml(axes.yTitle())}</th>${
       xLabels.map((l) => `<th scope="col">${escapeHtml(l)}</th>`).join("")
     }</tr></thead>
     <tbody>${rows.join("")}</tbody>
-    <tfoot><tr><td></td><td colspan="${g.x.length}" class="muted diff-axis">${escapeHtml(axes.xTitle)}</td></tr></tfoot>`;
+    <tfoot><tr><td></td><td colspan="${g.x.length}" class="muted diff-axis">${escapeHtml(axes.xTitle())}</td></tr></tfoot>`;
 }
 
 let lastRuns = [];
@@ -534,9 +588,9 @@ function runRowHtml(run) {
     <td>${text ? escapeHtml(text) : dash}${
       run.source === "cardio" ? ' <span class="muted">(logged here)</span>' : ""
     }</td>
-    <td>${f.miles ? `${Math.round(f.miles * 100) / 100} mi` : dash}</td>
+    <td>${f.miles ? escapeHtml(showDistance(f.miles)) : dash}</td>
     <td>${f.seconds ? escapeHtml(formatDuration(f.seconds)) : dash}</td>
-    <td class="muted">${f.pace ? escapeHtml(formatPace(f.pace, 1, "mi")) : "—"}</td>
+    <td class="muted">${f.pace ? escapeHtml(showPace(f.pace)) : "—"}</td>
     <td>${difficultySelect(run, auto)}</td>
   </tr>`;
 }
