@@ -1962,16 +1962,15 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 .diff-grids { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
 .diff-grid-wrap { margin: 0; min-width: 0; }
 .diff-grid-wrap figcaption { font-weight: 600; margin-bottom: 0.4rem; }
-.diff-grid { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 0.78rem; }
+.diff-grid { border-collapse: separate; border-spacing: 3px; width: auto; margin-right: auto; font-size: 0.78rem; }
 .diff-grid th, .diff-grid td { padding: 0; border: none; background: none; text-transform: none; letter-spacing: normal; font-size: 0.74rem; vertical-align: middle; }
 .diff-grid thead th { font-weight: 500; color: var(--muted); text-align: center; padding: 0 0.15rem 0.25rem; vertical-align: bottom; line-height: 1.2; }
-.diff-grid th[scope="row"] { font-weight: 500; color: var(--muted); text-align: right; white-space: nowrap; padding-right: 0.4rem; font-variant-numeric: tabular-nums; }
-.diff-grid thead th.diff-axis { text-align: right; padding-right: 0.4rem; color: var(--fg); }
+.diff-grid th[scope="row"] { font-weight: 500; color: var(--muted); text-align: left; white-space: nowrap; padding-right: 0.4rem; font-variant-numeric: tabular-nums; }
+.diff-grid thead th.diff-axis { text-align: left; padding-right: 0.4rem; color: var(--fg); }
 .diff-grid tfoot td.diff-axis { text-align: center; padding-top: 0.25rem; }
 .diff-cell {
   position: relative;
-  width: 100%;
-  min-width: 2.1rem;
+  width: 2.6rem;
   height: 2.2rem;
   padding: 0;
   border-radius: 6px;
@@ -2010,3 +2009,6 @@ tr.highlight td { background: var(--row-alt); font-weight: 600; }
 .diff-scale { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.85rem; }
 .diff-scale li { display: flex; align-items: center; gap: 0.4rem; }
 .diff-scale .diff-cell { display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; min-width: 0; height: 1.5rem; font-size: 0.85rem; cursor: default; }
+@media (max-width: 480px) {
+  .diff-grid .diff-cell { width: 2.05rem; }
+}
