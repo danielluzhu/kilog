@@ -7,8 +7,8 @@ const ACTIVITY_LABELS = { run: "Run", hike: "Hike" };
 
 // ---------- miles or kilometres ----------
 // One switch for the whole page: every distance and pace shown — the
-// tables, the difficulty grids and the form's default unit — reads in the
-// chosen unit. What's stored is untouched; an entry keeps the unit it was
+// tables, the difficulty grids and the form's default units — reads in the
+// chosen unit, with elevation in feet or metres to match. What's stored is untouched; an entry keeps the unit it was
 // typed in, and the edit boxes still show that.
 const UNIT_KEY = "kilog.cardio.distanceUnit";
 const MI_PER_KM = 0.621371;
@@ -27,6 +27,15 @@ function showDistance(miles) {
   return `${Math.round(v * 100) / 100} ${unit}`;
 }
 
+// Elevation follows the same switch: feet alongside miles, metres alongside
+// kilometres, whichever unit the entry was typed in.
+const FT_PER_M = 3.28084;
+
+function showElevation(value, from) {
+  const feet = from === "m" ? value * FT_PER_M : value;
+  return unit === "km" ? `${Math.round(feet / FT_PER_M)} m` : `${Math.round(feet)} ft`;
+}
+
 // A pace given in seconds per mile, in the page's unit.
 function showPace(secPerMile) {
   return formatPace(unit === "km" ? secPerMile * MI_PER_KM : secPerMile, 1, unit);
@@ -37,6 +46,7 @@ function renderUnitSwitch() {
     b.setAttribute("aria-pressed", String(b.dataset.unit === unit));
   }
   $("#distance-unit").value = unit;
+  $("#elevation-unit").value = unit === "km" ? "m" : "ft";
 }
 
 document.querySelector(".unit-switch").addEventListener("click", (e) => {
@@ -126,7 +136,8 @@ async function fetchLog(reset) {
 function rowHtml(s) {
   const miles = toMiles(s.distance_value, s.distance_unit);
   const pace = miles ? showPace(s.duration_seconds / miles) : null;
-  const elevation = s.elevation_value != null ? `${s.elevation_value} ${s.elevation_unit}` : '<span class="muted">—</span>';
+  const elevation =
+    s.elevation_value != null ? escapeHtml(showElevation(s.elevation_value, s.elevation_unit)) : '<span class="muted">—</span>';
   return `
     <td>${escapeHtml(formatShortDate(s.date))}</td>
     <td>${escapeHtml(ACTIVITY_LABELS[s.activity] || s.activity)}</td>
@@ -430,7 +441,7 @@ function bandLabels(edges, fmt) {
   });
 }
 
-const thousands = (n) => (n >= 1000 ? `${n / 1000}k` : String(n));
+const thousands = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n));
 
 // Band edges are kept in miles and seconds per mile; these read them out in
 // the page's unit, so 1.5 mi shows as 2.4 km and 7:30/mi as 4:40/km.
@@ -449,8 +460,9 @@ const GRID_AXES = {
   },
   hike: {
     xLabels: (x) => bandLabels(x, bandDistance),
-    yLabels: (y) => bandLabels(y, thousands),
-    yTitle: () => "Gain (ft) ↓ more",
+    // Gain bands are kept in feet; in metres they're rounded to the nearest 10.
+    yLabels: (y) => bandLabels(y, (ft) => thousands(unit === "km" ? Math.round(ft / FT_PER_M / 10) * 10 : ft)),
+    yTitle: () => `Gain (${unit === "km" ? "m" : "ft"}) ↓ more`,
     xTitle: () => `Distance (${unit}) →`,
     noun: "hike",
   },
