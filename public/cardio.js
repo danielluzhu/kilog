@@ -386,16 +386,17 @@ const thousands = (n) => (n >= 1000 ? `${n / 1000}k` : String(n));
 const GRID_AXES = {
   run: {
     xLabels: (x) => bandLabels(x, String),
-    // Fastest at the top: speed goes up the side. A pace band is (lo, hi].
+    // Easiest in the top-left corner: slowest at the top, speeding up down the
+    // side. A pace band is (lo, hi].
     yLabels: (y) => y.map((lo, i) => (i === 0 ? `≤${clock(y[1])}` : i === y.length - 1 ? `>${clock(lo)}` : `${clock(lo)}–${clock(y[i + 1])}`)),
-    yTitle: "Pace /mi ↑ faster",
+    yTitle: "Pace /mi ↓ faster",
     xTitle: "Distance (mi) →",
     noun: "run",
   },
   hike: {
     xLabels: (x) => bandLabels(x, String),
     yLabels: (y) => bandLabels(y, thousands),
-    yTitle: "Gain (ft) ↑",
+    yTitle: "Gain (ft) ↓ more",
     xTitle: "Distance (mi) →",
     noun: "hike",
   },
@@ -406,7 +407,9 @@ function renderGrid(activity, counts) {
   const axes = GRID_AXES[activity];
   const xLabels = axes.xLabels(g.x);
   const yLabels = axes.yLabels(g.y);
-  const rowOrder = activity === "run" ? g.y.map((_, i) => i) : g.y.map((_, i) => g.y.length - 1 - i);
+  // The easiest cell sits top-left in both: run pace bands are listed fastest
+  // first, so they're turned over; hike gain bands already start at the least.
+  const rowOrder = activity === "run" ? g.y.map((_, i) => g.y.length - 1 - i) : g.y.map((_, i) => i);
   const rows = rowOrder.map((yi) => {
     const y = g.y[yi];
     const cells = g.x.map((x, xi) => {
