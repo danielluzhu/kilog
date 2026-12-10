@@ -754,7 +754,9 @@ tr.day-header-row.is-collapsed .day-chevron { transform: none; }
 .day-tiers {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(7, 2.9rem);
+  /* Complex, compound, isolation and technique carry a set count; cardio,
+     hike and stretch are an icon alone, so their columns are narrower. */
+  grid-template-columns: repeat(4, 2.9rem) repeat(3, 1.7rem);
   font-weight: 600;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;

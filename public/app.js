@@ -360,6 +360,7 @@ async function fetchLog(reset) {
 // get a column of their own beside the runs.
 const DAY_TIER_COLUMNS = ["complex", "compound", "isolation", "technique", "cardio", "hike", "stretch"];
 const DAY_TIER_LABELS = { ...FATIGUE_TIER_LABELS, hike: "Hike" };
+const DAY_TIER_ICON_ONLY = new Set(["cardio", "hike", "stretch"]);
 
 function dayColumn(w) {
   const tier = classifyFatigueTier(w.exercise, w.exerciseName);
@@ -411,10 +412,15 @@ function dayHeaderHtml(date, workouts, v2) {
   const tierCells = DAY_TIER_COLUMNS.map((tier) => {
     const n = byTier[tier];
     if (!n) return `<span class="day-tier"></span>`;
-    const label = `${n} ${DAY_TIER_LABELS[tier]} set${n === 1 ? "" : "s"}`;
+    // Cardio, hikes and stretching are done-or-not for a day, so they show
+    // their icon alone; the lifting tiers show how many sets.
+    const binary = DAY_TIER_ICON_ONLY.has(tier);
+    const label = binary
+      ? `${DAY_TIER_LABELS[tier]} done`
+      : `${n} ${DAY_TIER_LABELS[tier]} set${n === 1 ? "" : "s"}`;
     return `<span class="day-tier fatigue-${tier}" title="${escapeHtml(label)}" aria-label="${escapeHtml(
       label
-    )}">${tierIcon(tier)}${n}</span>`;
+    )}">${tierIcon(tier)}${binary ? "" : n}</span>`;
   }).join("");
 
   // A day of nothing but stretching or steady-state cardio scores no fatigue
