@@ -356,32 +356,66 @@ async function fetchLog(reset) {
 // The day's WFU total rides along: same sets, weighted by what each one
 // actually costs (see WFU_EXPLAINER), so an accessory day and a heavy
 // weightlifting day of the same set count read differently.
+// The day header's columns: the fatigue tiers, with cardio split so hikes
+// get a column of their own beside the runs.
+const DAY_TIER_COLUMNS = ["complex", "compound", "isolation", "technique", "cardio", "hike", "stretch"];
+const DAY_TIER_LABELS = { ...FATIGUE_TIER_LABELS, hike: "Hike" };
+
+function dayColumn(w) {
+  const tier = classifyFatigueTier(w.exercise, w.exerciseName);
+  return tier === "cardio" && isHike(w.exercise, w.exerciseName) ? "hike" : tier;
+}
+
 function summarizeDay(workouts) {
-  const byTier = Object.fromEntries(FATIGUE_TIERS.map((t) => [t, 0]));
+  const byTier = Object.fromEntries(DAY_TIER_COLUMNS.map((t) => [t, 0]));
   let total = 0;
   let fatigueUnits = 0;
   for (const w of workouts) {
     const n = countSets(w.sets);
     total += n;
     fatigueUnits += workoutFatigueUnits(w.sets, w.exercise, w.exerciseName, w.fatigueRating);
-    byTier[classifyFatigueTier(w.exercise, w.exerciseName)] += n;
+    byTier[dayColumn(w)] += n;
   }
   return { total, byTier, fatigueUnits };
 }
 
+// A small figure per fatigue tier, drawn in line so it takes the tier's
+// colour (an emoji keeps its own): a barbell for complex — and again for
+// technique, told apart by colour as the drills are the same lifts light — a
+// plate for compound, a dumbbell for isolation, a running
+// shoe for cardio, a mountain for hikes and a half-rolled mat for stretch.
+const BARBELL_ICON =
+  '<path d="M1 12h4M7.5 12h9M19 12h4M2.5 8.5v7M21.5 8.5v7"/><rect x="5" y="5" width="2.5" height="14" rx="1"/><rect x="16.5" y="5" width="2.5" height="14" rx="1"/>';
+const TIER_ICONS = {
+  complex: BARBELL_ICON,
+  technique: BARBELL_ICON,
+  compound:
+    '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6" stroke-width="1.25"/><circle cx="12" cy="12" r="2"/>',
+  isolation:
+    '<g transform="rotate(-45 12 12)"><path d="M8 12h8"/><rect x="5" y="7" width="3" height="10" rx="1"/><rect x="16" y="7" width="3" height="10" rx="1"/><path d="M3 9.5v5M21 9.5v5"/></g>',
+  cardio: ACTIVITY_ICON_PATHS.run,
+  hike: ACTIVITY_ICON_PATHS.hike,
+  stretch:
+    '<circle cx="7" cy="13" r="5.5"/><path d="M7 13a1.6 1.6 0 1 1 1.6 1.6M7 18.5h15.5v-2.5H11.6"/>',
+};
+
+function tierIcon(tier) {
+  return `<svg class="tier-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TIER_ICONS[tier]}</svg>`;
+}
+
 function dayHeaderHtml(date, workouts, v2) {
   const { total, byTier, fatigueUnits } = summarizeDay(workouts);
-  // Zero-count tiers are left out — a row of "0 complex" on every accessory
-  // day is noise, and their absence says the same thing.
-  const tierPills = FATIGUE_TIERS
-    .filter((tier) => byTier[tier] > 0)
-    .map(
-      (tier) =>
-        `<span class="pill fatigue-${tier}">${byTier[tier]} ${escapeHtml(
-          FATIGUE_TIER_LABELS[tier]
-        )}</span>`
-    )
-    .join("");
+  // One fixed column per tier, in the same order on every day, so the counts
+  // line up down the log. A tier the day didn't touch keeps its column empty
+  // rather than closing up — a gap reads as "none" at a glance.
+  const tierCells = DAY_TIER_COLUMNS.map((tier) => {
+    const n = byTier[tier];
+    if (!n) return `<span class="day-tier"></span>`;
+    const label = `${n} ${DAY_TIER_LABELS[tier]} set${n === 1 ? "" : "s"}`;
+    return `<span class="day-tier fatigue-${tier}" title="${escapeHtml(label)}" aria-label="${escapeHtml(
+      label
+    )}">${tierIcon(tier)}${n}</span>`;
+  }).join("");
 
   // A day of nothing but stretching or steady-state cardio scores no fatigue
   // units at all — omitted rather than shown as a "0". v2 rides in the same
@@ -406,10 +440,13 @@ function dayHeaderHtml(date, workouts, v2) {
       <div class="day-head">
         <span class="day-chevron" aria-hidden="true">\u203A</span>
         <div class="day-head-body">
-          <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>${where}
-          <span class="day-summary">
-            <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}${tierPills}
-          </span>
+          <div class="day-head-main">
+            <span class="day-heading">${escapeHtml(formatDayHeading(date))}</span>${where}
+            <span class="day-summary">
+              <span class="day-set-count">${total} set${total === 1 ? "" : "s"}</span>${wfuPill}
+            </span>
+          </div>
+          <span class="day-tiers">${tierCells}</span>
         </div>
       </div>
     </td>
@@ -542,7 +579,9 @@ function rowHtml(w) {
   const label = w.exerciseName ? escapeHtml(w.exerciseName) : escapeHtml(w.exercise);
   const abbrevNote = w.exerciseName ? `<span class="pill">${escapeHtml(w.exercise)}</span>` : "";
   const fatigueTier = classifyFatigueTier(w.exercise, w.exerciseName);
-  const fatiguePill = `<span class="pill fatigue-${fatigueTier}">${escapeHtml(FATIGUE_TIER_LABELS[fatigueTier])}</span>`;
+  // A hike is cardio, but labelled as itself so it reads apart from a run.
+  const pillTier = fatigueTier === "cardio" && isHike(w.exercise, w.exerciseName) ? "hike" : fatigueTier;
+  const fatiguePill = `<span class="pill fatigue-${pillTier}">${escapeHtml(DAY_TIER_LABELS[pillTier])}</span>`;
 
   // The movement pattern honours a hand-assigned value, so it reads off the
   // dictionary entry rather than re-deriving from the name alone.
